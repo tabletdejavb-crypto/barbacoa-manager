@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#15171c">
   <title>Barbacoa Manager</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
 * { box-sizing: border-box; }
 :root {
@@ -255,7 +256,7 @@ dialog form { display:grid; gap:15px; }
               <div><small>Fondo inicial</small><strong id="cashOpening">$0.00</strong><button class="text-button" id="editOpeningCashButton" type="button">Editar fondo</button></div>
               <div><small>Ventas cobradas</small><strong id="cashSales">$0.00</strong></div>
               <div><small>Gastos desde caja</small><strong id="cashExpenses">$0.00</strong></div>
-              <div><small>Pagos a terceros desde caja</small><strong id="cashThirdParty">$0.00</strong></div>
+              <div><small>Pagos a terceros desde caja</small><strong id="cashThirdParty">$0.00</strong></div><div><small>Retiros entregados a mamá</small><strong id="cashOwner">$0.00</strong></div><div><small>Ventas propias menos gastos desde caja</small><strong id="cashSurplus">$0.00</strong></div>
             </div>
             <div class="cash-expected"><span>Efectivo esperado en caja</span><strong id="cashExpected">$0.00</strong></div>
             <p id="cashStatusNote" class="empty-state"></p>
@@ -264,7 +265,7 @@ dialog form { display:grid; gap:15px; }
             <h3>Registrar movimiento</h3>
             <label>Concepto<input id="cashMovementDescription" maxlength="80" placeholder="Ej. carbón, refrescos, pago de jamaica"></label>
             <label>Importe ($)<input id="cashMovementAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></label>
-            <label>Tipo de movimiento<select id="cashMovementType"><option value="expense">Gasto del negocio</option><option value="sister">Entrega a Yoselin</option><option value="thirdParty">Liquidación de dinero de tercero</option></select></label>
+            <label>Tipo de movimiento<select id="cashMovementType"><option value="expense">Gasto del negocio</option><option value="sister">Entrega a Yoselin</option><option value="thirdParty">Liquidación de dinero de tercero</option><option value="owner">Retiro / entrega a mamá</option></select></label>
             <label>¿De dónde salió el dinero?<select id="cashMovementSource"><option value="cash">De la caja</option><option value="external">Dinero externo (no afecta caja)</option></select></label>
             <button class="secondary-button" id="addCashMovementButton">Guardar movimiento</button>
           </div>
@@ -273,7 +274,7 @@ dialog form { display:grid; gap:15px; }
           </div>
           <div class="panel cash-form-panel">
             <h3>Cerrar caja</h3>
-            <label>Dinero contado físicamente ($)<input id="cashCountedInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Cuenta el efectivo y escríbelo aquí"></label>
+            <p class="notice">Si ya anotaste la entrega a mamá en Movimientos, deja este campo en cero para no duplicarla.</p><label>Entrega adicional a mamá ($)<input id="closingOwnerInput" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label><label>Modalidad de corte<select id="cashCountMode"><option value="partial">Simplificado · sin contar la cubeta de monedas</option><option value="complete">Completo · todo el efectivo</option></select></label><label>Efectivo que queda en caja y que sí contaste ($)<input id="cashCountedInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 7500"></label><div class="notice" id="cashClosingPreview"></div>
             <button class="primary-button" id="closeCashButton">Realizar corte</button>
             <button class="secondary-button hidden" id="reopenCashButton" type="button">Reabrir caja y continuar</button>
             <div id="cashCloseResult" class="hidden"></div>
@@ -312,7 +313,7 @@ dialog form { display:grid; gap:15px; }
         <button class="primary-button" id="savePricesButton">Guardar precios</button>
       </section>
     </main>
-    <footer>Barbacoa Manager <span>· Primera versión de desarrollo</span></footer>
+    <footer>Barbacoa Manager <span>· v12.1 · Caja y PWA</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -586,6 +587,7 @@ function updatePayment(target) { const [input,out,button]=paymentNodes(target); 
 function saveCurrentSale(target, mode) {
   if (!target.length) return;
   if (getTodayCashDay().closed) return alert("Reabre la caja antes de cobrar.");
+ if(!getTodayCashDay().opened&&!confirm("La caja aún no está abierta. ¿Registrar esta venta de todos modos?"))return;
   const [receivedInput]=paymentNodes(target); const received=Number(receivedInput.value);
   if (!receivedInput.value || !Number.isFinite(received) || received<calculateCartTotal(target)) return alert("Efectivo insuficiente");
   const sale = {
@@ -654,7 +656,22 @@ function cashTotals(day = getTodayCashDay(), dateKey = todayKey()) {
   const sales = state.sales.filter(sale => sale.date === dateKey).reduce((sum, sale) => sum + sale.total, 0);
   const expenses = day.movements.filter(item => item.type === "expense" && item.source === "cash").reduce((sum, item) => sum + item.amount, 0);
   const thirdParty = day.movements.filter(item => (item.type === "thirdParty" || item.type === "sister") && item.source === "cash").reduce((sum, item) => sum + item.amount, 0);
-  return { sales, expenses, thirdParty, expected: day.opening + sales - expenses - thirdParty };
+  const owner = day.movements.filter(i=>i.type==="owner"&&i.source==="cash").reduce((sum,i)=>sum+i.amount,0);
+  const ownSales=state.sales.filter(i=>i.date===dateKey).reduce((sum,i)=>sum+(i.businessTotal??(i.total-(i.thirdPartyTotal||0))),0);
+  return {sales,expenses,thirdParty,owner,ownSales,expected:cents(day.opening+sales-expenses-thirdParty-owner)};
+}
+function cents(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function cutMath(expected,delivery,counted){const remaining=cents(expected-delivery);return {remaining,difference:cents(counted-remaining)};}
+function cutLabel(mode,difference){if(mode==="partial")return difference<0?"Remanente sin verificar (podría incluir monedas)":difference>0?"Sobrante observado (conteo parcial)":"Sin diferencia observada (monedas no verificadas)";return difference===0?"Caja cuadrada":difference<0?"Faltante de efectivo":"Sobrante de efectivo";}
+function cutDisplay(mode,difference){return money(mode==="partial"&&difference<0?-difference:difference);}
+function renderClosingPreview(){
+ const day=getTodayCashDay(),panel=document.querySelector("#cashClosingPreview");
+ if(!day.opened||day.closed){panel.textContent="";return;}
+ const delivery=Number(document.querySelector("#closingOwnerInput").value||0),raw=document.querySelector("#cashCountedInput").value;
+ if(!Number.isFinite(delivery)||delivery<0){panel.textContent="Escribe una entrega válida.";return;}
+ const expected=cashTotals(day).expected,mode=document.querySelector("#cashCountMode").value;
+ const {remaining,difference}=cutMath(expected,delivery,Number(raw));
+ panel.innerHTML=`<p>Antes de esta entrega: <strong>${money(expected)}</strong></p><p>Después de esta entrega debe quedar: <strong>${money(remaining)}</strong></p>`+(raw!==""&&Number(raw)>=0?`<p>${cutLabel(mode,difference)}: <strong>${cutDisplay(mode,difference)}</strong></p>`:"")+(mode==="partial"?"<small>La diferencia no se confirma como monedas ni se registra como gasto.</small>":"");
 }
 
 function renderCash() {
@@ -685,6 +702,11 @@ function renderCash() {
   document.querySelector("#cashExpenses").textContent = money(totals.expenses);
   document.querySelector("#cashThirdParty").textContent = money(totals.thirdParty);
   document.querySelector("#cashExpected").textContent = money(totals.expected);
+ document.querySelector("#cashOwner").textContent=money(totals.owner);
+ document.querySelector("#cashSurplus").textContent=money(totals.ownSales-totals.expenses);
+ document.querySelector("#closingOwnerInput").disabled=day.closed;
+ document.querySelector("#cashCountMode").disabled=day.closed;
+ renderClosingPreview();
   document.querySelector("#cashStatusNote").textContent = day.closed ? "Caja cerrada. El corte de hoy ya está registrado." : "Caja abierta. El efectivo esperado se actualiza con cada venta y movimiento.";
   document.querySelector("#cashCountedInput").disabled = day.closed;
   document.querySelector("#closeCashButton").disabled = day.closed;
@@ -693,13 +715,14 @@ function renderCash() {
   const result = document.querySelector("#cashCloseResult");
   result.classList.toggle("hidden", !day.closed);
   if (day.closed) {
-    const difference = Number(day.counted) - totals.expected;
-    result.innerHTML = `<p><strong>Conteo final:</strong> ${money(day.counted)}</p><p><strong>Diferencia:</strong> <span class="${difference === 0 ? "positive" : "negative"}">${money(difference)}</span></p>`;
+    const difference=day.cutDifference??cents(Number(day.counted)-totals.expected),mode=day.countMode||"complete";
+    document.querySelector("#cashCountMode").value=mode;
+    result.innerHTML=`<p><strong>Conteo final:</strong> ${money(day.counted)}</p><p>Retiros registrados: ${money(totals.owner)}</p><p><strong>${cutLabel(mode,difference)}:</strong> ${cutDisplay(mode,difference)}</p>`+(mode==="partial"?"<p>Monedas no contadas; diferencia no verificada.</p>":"");
     document.querySelector("#cashCountedInput").value = day.counted;
   }
   const list = document.querySelector("#cashMovementsList");
   if (!day.movements.length) list.innerHTML = '<p class="empty-state">Todavía no hay movimientos.</p>';
-  else list.innerHTML = day.movements.slice().reverse().map(item => `<div class="history-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(item.description)}</strong><small>${item.type === "sister" ? "Pago a Yoselin" : item.type === "thirdParty" ? "Liquidación a tercero" : "Gasto"} · ${item.source === "cash" ? "Desde caja" : "Dinero externo"}</small></div><strong>${money(item.amount)}</strong></div><div class="movement-actions"><button class="secondary-button movement-action" data-edit-movement="${item.id}" ${day.closed ? "disabled" : ""}>Editar</button><button class="text-button movement-action" data-delete-movement="${item.id}" ${day.closed ? "disabled" : ""}>Eliminar</button></div></div>`).join("");
+  else list.innerHTML = day.movements.slice().reverse().map(item => `<div class="history-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(item.description)}</strong><small>${item.type === "sister" ? "Pago a Yoselin" : item.type === "thirdParty" ? "Liquidación a tercero" : item.type === "owner" ? "Retiro / entrega a mamá" : "Gasto"} · ${item.source === "cash" ? "Desde caja" : "Dinero externo"}</small></div><strong>${money(item.amount)}</strong></div><div class="movement-actions"><button class="secondary-button movement-action" data-edit-movement="${item.id}" ${day.closed ? "disabled" : ""}>Editar</button><button class="text-button movement-action" data-delete-movement="${item.id}" ${day.closed ? "disabled" : ""}>Eliminar</button></div></div>`).join("");
 }
 
 function renderCashClosings() {
@@ -710,8 +733,8 @@ function renderCashClosings() {
     (day.cutHistory || []).forEach(cut => entries.push({ ...cut, date, archived: true }));
     if (day.closed) entries.push({
       date, counted: day.counted, closedAt: day.closedAt,
-      opening: day.opening, expected: cashTotals(day, date).expected,
-      difference: Number(day.counted) - cashTotals(day, date).expected,
+      opening: day.opening, expected: day.cutExpected ?? cashTotals(day, date).expected,
+      difference: day.cutDifference ?? cents(Number(day.counted)-cashTotals(day,date).expected), countMode:day.countMode||"complete", owner:day.cutOwner??cashTotals(day,date).owner,
       archived: false
     });
   });
@@ -720,7 +743,7 @@ function renderCashClosings() {
     container.innerHTML = '<p class="empty-state">Todavía no hay cortes guardados.</p>';
     return;
   }
-  container.innerHTML = entries.map(cut => `<div class="history-entry cash-closing-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(cut.date)} · ${cut.archived ? "Corte anterior" : "Corte vigente"}</strong><small>${cut.closedAt ? new Date(cut.closedAt).toLocaleString("es-MX") : ""}</small></div><strong>${money(cut.counted)}</strong></div><div class="closing-details"><span>Esperado: ${money(cut.expected)}</span><span>Diferencia: ${money(cut.difference)}</span></div></div>`).join("");
+  container.innerHTML = entries.map(cut => `<div class="history-entry cash-closing-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(cut.date)} · ${cut.archived ? "Corte anterior" : "Corte vigente"}</strong><small>${cut.closedAt ? new Date(cut.closedAt).toLocaleString("es-MX") : ""}</small></div><strong>${money(cut.counted)}</strong></div><div class="closing-details"><span>Esperado: ${money(cut.expected)}</span><span>${cutLabel(cut.countMode||"complete",cut.difference)}: ${cutDisplay(cut.countMode||"complete",cut.difference)}</span>${cut.owner!=null?`<span>Retiro: ${money(cut.owner)}</span>`:""}</div></div>`).join("");
 }
 
 function renderPriceSettings() {
@@ -922,7 +945,9 @@ document.querySelector("#addCashMovementButton").addEventListener("click", () =>
   if (!description || !Number.isFinite(amount) || amount <= 0) return alert("Completa el concepto y un importe válido.");
   const day = getTodayCashDay();
   if (!day.opened || day.closed) return alert("La caja no está abierta.");
-  day.movements.push({ id: crypto.randomUUID(), description, amount, type: document.querySelector("#cashMovementType").value, source: document.querySelector("#cashMovementSource").value, timestamp: new Date().toISOString() });
+  const type=document.querySelector("#cashMovementType").value,source=document.querySelector("#cashMovementSource").value;
+  if(type==="owner"&&source!=="cash")return alert("Un retiro debe salir de la caja.");
+  day.movements.push({id:crypto.randomUUID(),description,amount:cents(amount),type,source,timestamp:new Date().toISOString()});
   document.querySelector("#cashMovementDescription").value = "";
   document.querySelector("#cashMovementAmount").value = "";
   persist(); renderCash();
@@ -936,16 +961,17 @@ document.querySelector("#reopenCashButton").addEventListener("click", () => {
   day.cutHistory = day.cutHistory || [];
   day.cutHistory.push({
     counted: day.counted, closedAt: day.closedAt,
-    opening: day.opening, expected: totals.expected,
-    difference: Number(day.counted) - totals.expected,
+    opening:day.opening,expected:day.cutExpected??totals.expected,difference:day.cutDifference??cents(Number(day.counted)-totals.expected),countMode:day.countMode||"complete",owner:day.cutOwner??totals.owner,
     archivedAt: new Date().toISOString()
   });
   day.closed = false;
   day.counted = null;
-  day.reopenedAt = new Date().toISOString();
+ delete day.cutExpected;delete day.cutDifference;delete day.cutOwner;
+ document.querySelector("#closingOwnerInput").value="0";
+ day.reopenedAt = new Date().toISOString();
   persist();
   document.querySelector("#cashCountedInput").value = "";
-  renderCashClosings();
+ renderClosingPreview();renderCashClosings();
   alert("Caja reabierta. Tus ventas y movimientos anteriores se conservaron.");
 });
 
@@ -954,12 +980,19 @@ document.querySelector("#closeCashButton").addEventListener("click", () => {
   if (countedRaw === "") return alert("Primero escribe cuánto efectivo contaste.");
   const counted = Number(countedRaw);
   if (!Number.isFinite(counted) || counted < 0) return alert("Escribe una cantidad válida.");
-  if (!confirm("¿Confirmas el cierre de caja? Después de cerrar no podrás agregar movimientos a este día.")) return;
-  const day = getTodayCashDay();
-  day.counted = counted; day.closed = true; day.closedAt = new Date().toISOString();
+  const day=getTodayCashDay();if(!day.opened||day.closed)return alert("La caja debe estar abierta.");
+  const delivery=Number(document.querySelector("#closingOwnerInput").value||0);
+  if(!Number.isFinite(delivery)||delivery<0)return alert("Escribe una entrega válida.");
+  const mode=document.querySelector("#cashCountMode").value;
+  const {remaining,difference}=cutMath(cashTotals(day).expected,cents(delivery),cents(counted));
+  if(!confirm("¿Confirmas el corte? Entrega nueva: "+money(delivery)+". Efectivo esperado restante: "+money(remaining)+". "+cutLabel(mode,difference)+": "+cutDisplay(mode,difference)))return;
+  if(delivery>0)day.movements.push({id:crypto.randomUUID(),description:"Entrega a mamá · corte",amount:cents(delivery),type:"owner",source:"cash",timestamp:new Date().toISOString()});
+  day.counted=cents(counted);day.closed=true;day.closedAt=new Date().toISOString();day.countMode=mode;day.cutExpected=remaining;day.cutDifference=difference;day.cutOwner=cashTotals(day).owner;
+  document.querySelector("#closingOwnerInput").value="0";
   persist(); renderCash(); renderCashClosings();
 });
 
+for(const id of ["cashCountedInput","closingOwnerInput","cashCountMode"])document.getElementById(id).addEventListener("input",renderClosingPreview);
 makeProductButtons("productGrid", "surtido", cart);
 makeProductButtons("quickSurtidoGrid", "surtido", quickCart);
 makeProductButtons("quickMacizaGrid", "maciza", quickCart);
@@ -980,5 +1013,6 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => {
 for(const target of [cart,quickCart]) { const [input]=paymentNodes(target); input.addEventListener("input",()=>updatePayment(target)); const prefix=target===quickCart?"quick":"cart"; document.getElementById(prefix+"Exact").onclick=()=>{input.value=calculateCartTotal(target).toFixed(2);updatePayment(target);}; document.querySelectorAll(`[data-pay="${prefix}"]`).forEach(b=>b.onclick=()=>{input.value=b.dataset.amount;updatePayment(target);}); }
 
 </script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Modo sin conexión aún no disponible",error));}</script>
 </body>
 </html>
