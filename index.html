@@ -140,7 +140,9 @@ dialog form { display:grid; gap:15px; }
 
 .drink-switch{margin:8px 0 12px;width:100%;box-sizing:border-box}.drink-mode-button{flex:1;border:0;border-radius:9px;padding:11px 8px;background:transparent;color:var(--muted);font-weight:700}.drink-mode-button.active{background:var(--surface-2);color:var(--text)}.sister-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 14px}.sister-table th,.sister-table td{padding:10px 4px;border-bottom:1px solid var(--border);text-align:left}.sister-table th:first-child,.sister-table td:first-child{text-align:center}.sister-table th:last-child,.sister-table td:last-child{text-align:right;white-space:nowrap}.sister-table thead{color:var(--muted)}
 
-.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs .tab{flex:1 1 28%;min-width:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.stock-row small{display:block;color:var(--muted)}.stock-low{color:var(--danger)}.stock-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stock-log{max-height:320px;overflow:auto}.stat-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}.restore-note{font-size:13px;color:var(--muted)}</style>
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs .tab{flex:1 1 28%;min-width:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.stock-row small{display:block;color:var(--muted)}.stock-low{color:var(--danger)}.stock-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stock-log{max-height:320px;overflow:auto}.stat-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}.restore-note{font-size:13px;color:var(--muted)}
+.drink-fold{margin:16px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}.drink-fold summary{padding:15px 12px;cursor:pointer;font-weight:700;list-style-position:inside;color:var(--text)}.drink-fold summary span{float:right;font-size:11px;color:var(--muted);font-weight:500}.drink-fold[open] summary span{font-size:0}.drink-fold[open] summary span::after{content:"Ocultar";font-size:11px}.drink-fold-body{padding:0 10px 12px}.floating-account{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -5px 22px #0006}.floating-copy{flex:1;min-width:0}.floating-copy strong{display:block;color:var(--accent);font-size:23px;line-height:1.15}.floating-copy small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11px}.floating-account .primary-button{width:auto;flex-shrink:0;margin:0;padding:12px 14px;white-space:nowrap}body.has-floating-account .app-shell{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))}.cart{scroll-margin-top:16px}.reset-panel{margin-top:22px}.reset-panel button{border:1px solid var(--danger);color:var(--danger)}.reset-panel p{color:var(--muted);font-size:13px}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -194,13 +196,13 @@ dialog form { display:grid; gap:15px; }
             </select>
           </div>
           <div class="product-grid" id="productGrid"></div>
-          <h3 class="catalog-heading">Refrescos y bebidas</h3>
-          <div class="mode-switch drink-switch" aria-label="Tipo de cliente"><button type="button" class="drink-mode-button active" data-drink-grid="individualDrinkGrid" data-drink-mode="cliente" aria-pressed="true">Cliente</button><button type="button" class="drink-mode-button" data-drink-grid="individualDrinkGrid" data-drink-mode="locatario" aria-pressed="false">Locatario · $20/$25</button></div><div class="product-grid" id="individualDrinkGrid"></div>
+          <details class="drink-fold"><summary>Refrescos y bebidas <span>Ver catálogo</span></summary><div class="drink-fold-body">
+          <div class="mode-switch drink-switch" aria-label="Tipo de cliente"><button type="button" class="drink-mode-button active" data-drink-grid="individualDrinkGrid" data-drink-mode="cliente" aria-pressed="true">Cliente</button><button type="button" class="drink-mode-button" data-drink-grid="individualDrinkGrid" data-drink-mode="locatario" aria-pressed="false">Locatario · $20/$25</button></div><div class="product-grid" id="individualDrinkGrid"></div></div></details>
           <div class="custom-row">
             <button class="secondary-button" id="customSaleButton">+ Venta personalizada</button>
             <button class="secondary-button" id="tortillaButton">+ Tortillas de mano</button>
           </div>
-          <div class="cart panel-inset">
+          <div class="cart panel-inset" id="individualAccount">
             <div class="cart-heading">
               <h3>Cuenta actual</h3>
               <button class="text-button" id="clearCartButton">Vaciar</button>
@@ -225,13 +227,13 @@ dialog form { display:grid; gap:15px; }
           <div class="product-grid" id="quickSurtidoGrid"></div>
           <h3 class="catalog-heading">Maciza</h3>
           <div class="product-grid" id="quickMacizaGrid"></div>
-          <h3 class="catalog-heading">Refrescos y bebidas</h3>
-          <div class="mode-switch drink-switch" aria-label="Tipo de cliente"><button type="button" class="drink-mode-button active" data-drink-grid="drinkGrid" data-drink-mode="cliente" aria-pressed="true">Cliente</button><button type="button" class="drink-mode-button" data-drink-grid="drinkGrid" data-drink-mode="locatario" aria-pressed="false">Locatario · $20/$25</button></div><div class="product-grid" id="drinkGrid"></div>
+          <details class="drink-fold"><summary>Refrescos y bebidas <span>Ver catálogo</span></summary><div class="drink-fold-body">
+          <div class="mode-switch drink-switch" aria-label="Tipo de cliente"><button type="button" class="drink-mode-button active" data-drink-grid="drinkGrid" data-drink-mode="cliente" aria-pressed="true">Cliente</button><button type="button" class="drink-mode-button" data-drink-grid="drinkGrid" data-drink-mode="locatario" aria-pressed="false">Locatario · $20/$25</button></div><div class="product-grid" id="drinkGrid"></div></div></details>
           <div class="custom-row">
             <button class="secondary-button" id="quickCustomButton">+ Producto personalizado</button>
             <button class="secondary-button" id="quickTortillaButton">+ Tortillas de mano</button>
           </div>
-          <div class="cart panel-inset">
+          <div class="cart panel-inset" id="quickAccount">
             <div class="cart-heading">
               <h3>Cuenta actual</h3>
               <button class="text-button" id="clearQuickButton">Vaciar</button>
@@ -310,7 +312,7 @@ dialog form { display:grid; gap:15px; }
           Los precios que todavía no conoces quedan pendientes. Puedes modificarlos aquí cuando los confirmes.
         </div>
         <div id="priceSettings" class="panel"></div>
-        <button class="primary-button" id="savePricesButton">Guardar precios</button>
+        <button class="primary-button" id="savePricesButton">Guardar precios</button><div class="panel reset-panel"><h3>Reiniciar registros</h3><p>Borra todas las ventas, cortes, gastos, entregas, existencias y movimientos de inventario guardados en este dispositivo. Conserva los precios configurados. Descarga un respaldo en Caja antes de continuar. No afecta otros dispositivos.</p><button class="secondary-button" id="resetRecordsButton" type="button">Borrar todos los registros</button></div>
       </section>
 <section id="inventoryView" class="view"><div class="section-heading"><div><p class="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Inventario de bebidas</h2></div></div>
 <div class="panel cash-form-panel"><h3>Registrar existencias o movimiento</h3><p class="restore-note">Primero registra el conteo real de cada producto. El refrigerador representa el total de todos los refrigeradores. Las ventas descuentan de ahí; los productos sin conteo inicial no se descuentan.</p>
@@ -318,7 +320,8 @@ dialog form { display:grid; gap:15px; }
 <div class="panel"><h3>Existencias actuales</h3><div id="stockList"></div></div><div class="panel"><h3>Últimos movimientos</h3><div id="stockLog" class="stock-log"></div></div></section>
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
-    <footer>Barbacoa Manager <span>· v12.3 · Historial y estadísticas</span></footer>
+    <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
+    <footer>Barbacoa Manager <span>· v12.4 · Venta ágil</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -581,6 +584,17 @@ function renderCart(target) {
   }
   totalNode.textContent = money(calculateCartTotal(target));
   updatePayment(target);
+  refreshFloatingAccount();
+}
+
+function refreshFloatingAccount(){
+ const bar=document.getElementById("floatingAccount");if(!bar)return;
+ const active=document.getElementById("salesView").classList.contains("active");
+ bar.classList.toggle("hidden",!active);document.body.classList.toggle("has-floating-account",active);
+ const target=currentMode==="quick"?quickCart:cart,last=target[target.length-1];
+ document.getElementById("floatingTotal").textContent=money(calculateCartTotal(target));
+ document.getElementById("floatingCount").textContent="Cuenta actual · "+target.length+" "+(target.length===1?"partida":"partidas");
+ document.getElementById("floatingLast").textContent=last?"Última partida: "+last.name:"Sin productos";
 }
 
 function escapeHtml(value) {
@@ -650,6 +664,14 @@ function renderHistory() {
   });
 }
 
+document.getElementById("jumpAccount").addEventListener("click",()=>document.getElementById(currentMode==="quick"?"quickAccount":"individualAccount").scrollIntoView({behavior:"smooth",block:"start"}));
+document.getElementById("resetRecordsButton").addEventListener("click",()=>{
+ if(!confirm("¿Borrar TODAS las ventas, cortes, gastos e inventario de este dispositivo? Conserva los precios. Esta acción es irreversible sin un respaldo. Cierra otras pestañas de la aplicación antes de continuar."))return;
+ if(prompt("Para confirmar escribe BORRAR")!=="BORRAR")return alert("Reinicio cancelado.");
+ const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[]};
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));}catch(e){return alert("No se pudieron reiniciar los datos.");}
+ location.reload();
+});
 document.getElementById("historyDate").addEventListener("change",renderHistory);
 document.querySelector("#historyList").addEventListener("click", event => {
   const button = event.target.closest("[data-delete-sale]");
@@ -815,6 +837,7 @@ function switchMode(mode) {
   document.getElementById("individualPanel").classList.toggle("hidden", mode !== "individual");
   document.getElementById("quickPanel").classList.toggle("hidden", mode !== "quick");
   renderSummary();
+  refreshFloatingAccount();
 }
 
 function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty);}
@@ -896,6 +919,7 @@ function switchView(viewId) {
   if (viewId === "cashView") renderCash();
   if(viewId==="inventoryView")renderInventory();
   if(viewId==="statsView")renderStats();
+  refreshFloatingAccount();
 }
 
 document.querySelector("#todayLabel").textContent = new Date().toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" });
