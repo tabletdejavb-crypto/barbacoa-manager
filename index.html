@@ -291,10 +291,10 @@ dialog form { display:grid; gap:15px; }
         <div class="section-heading">
           <div>
             <p class="eyebrow">MOVIMIENTOS</p>
-            <h2>Ventas de hoy</h2>
+            <h2>Historial de ventas</h2>
           </div>
         </div>
-        <div id="historyList" class="panel">
+        <div class="panel cash-form-panel"><label>Fecha de venta<select id="historyDate"><option value="today">Hoy</option><option value="all">Todas las fechas</option></select></label><p class="restore-note" id="historyInfo"></p></div><div id="historyList" class="panel">
           <p class="empty-state">Aún no hay ventas registradas.</p>
         </div>
       </section>
@@ -316,9 +316,9 @@ dialog form { display:grid; gap:15px; }
 <div class="panel cash-form-panel"><h3>Registrar existencias o movimiento</h3><p class="restore-note">Primero registra el conteo real de cada producto. El refrigerador representa el total de todos los refrigeradores. Las ventas descuentan de ahí; los productos sin conteo inicial no se descuentan.</p>
 <label>Producto<select id="stockProduct"></select></label><label>Operación<select id="stockAction"><option value="count">Conteo / ajuste de existencias</option><option value="purchase">Entrada a bodega</option><option value="transfer">Pasar de bodega a refrigerador</option><option value="return">Regresar a bodega</option></select></label><div id="stockCountFields" class="stock-fields"><label>Bodega (piezas)<input type="number" id="stockWarehouse" min="0" step="1" inputmode="numeric"></label><label>Refrigerador (piezas)<input type="number" id="stockFridge" min="0" step="1" inputmode="numeric"></label></div><label id="stockQtyField" class="hidden">Cantidad (piezas)<input id="stockQty" type="number" min="1" step="1" inputmode="numeric"></label><button id="stockSave" class="primary-button" type="button">Guardar movimiento</button><p class="restore-note">El inventario no registra gastos automáticamente. Registra las compras pagadas en Caja.</p></div>
 <div class="panel"><h3>Existencias actuales</h3><div id="stockList"></div></div><div class="panel"><h3>Últimos movimientos</h3><div id="stockLog" class="stock-log"></div></div></section>
-<section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><div id="statsSummary"></div><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
+<section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
-    <footer>Barbacoa Manager <span>· v12.2 · Caja, inventario y PWA</span></footer>
+    <footer>Barbacoa Manager <span>· v12.3 · Historial y estadísticas</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -621,7 +621,13 @@ function saveCurrentSale(target, mode) {
 
 function renderHistory() {
   const container = document.getElementById("historyList");
-  const sales = todaySales().slice().reverse();
+  const filter=document.getElementById("historyDate"),previous=filter.value;
+  const dates=[...new Set(state.sales.map(s=>s.date))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+  filter.innerHTML='<option value="today">Hoy</option><option value="all">Todas las fechas</option>'+dates.filter(d=>d!==todayKey()).map(d=>'<option value="'+d+'">'+d+'</option>').join("");
+  filter.value=[...filter.options].some(o=>o.value===previous)?previous:"today";
+  const selected=filter.value==="today"?todayKey():filter.value;
+  const sales=state.sales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
+  document.getElementById("historyInfo").textContent=sales.length+" operaciones · "+money(sales.reduce((n,s)=>n+s.total,0))+" cobrados en la selección.";
   if (!sales.length) {
     container.innerHTML = '<p class="empty-state">Aún no hay ventas registradas.</p>';
     return;
@@ -634,22 +640,23 @@ function renderHistory() {
     const names = sale.items.map(item => item.name).join(", ");
     const modeName = sale.mode === "quick" || sale.mode === "mixed" ? "Rápida" : "Individual";
     const thirdPartyNote = sale.thirdPartyTotal ? ` · Incluye ${money(sale.thirdPartyTotal)} de productos de terceros` : "";
-    const cajaCerrada = Boolean(state.cashDays[todayKey()]?.closed);
+    const cajaCerrada = sale.date!==todayKey() || Boolean(state.cashDays[sale.date]?.closed);
     entry.innerHTML = `
       <div class="history-line">
-        <div class="history-description"><strong>${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small></div>
+        <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small></div>
         <div class="history-actions"><strong>${money(sale.total)}</strong>${cajaCerrada ? "" : `<button class="remove-item" data-delete-sale="${sale.id}" type="button">Eliminar</button>`}</div>
       </div>`;
     container.appendChild(entry);
   });
 }
 
+document.getElementById("historyDate").addEventListener("change",renderHistory);
 document.querySelector("#historyList").addEventListener("click", event => {
   const button = event.target.closest("[data-delete-sale]");
   if (!button) return;
   const sale = state.sales.find(item => item.id === button.dataset.deleteSale);
   if (!sale) return;
-  if (state.cashDays[todayKey()]?.closed) return alert("La caja de hoy ya está cerrada. No se pueden modificar sus ventas.");
+  if(sale.date!==todayKey()||state.cashDays[sale.date]?.closed)return alert("Solo se pueden eliminar ventas de hoy con la caja sin cerrar.");
   if (!confirm(`¿Eliminar esta venta de ${money(sale.total)}? Esta acción no se puede deshacer.`)) return;
   for(const [id,qty] of Object.entries(sale.stockDeductions||{})){if(state.inventory[id]){state.inventory[id].fridge+=qty;logStock(id,"Venta eliminada",0,qty);}}
   state.sales = state.sales.filter(item => item.id !== sale.id);
@@ -840,14 +847,24 @@ function stockChange(){
  }
  persist();syncStockInputs();
 }
+function statsDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function aggregateStats(allSales,period,now=new Date()){
+ const last=statsDateKey(now),cutoff=new Date(now.getTime());
+ const count=Number(period);
+ cutoff.setDate(cutoff.getDate()-(Number.isInteger(count)&&count>0?count:7)+1);
+ const first=period==="all"?"":statsDateKey(cutoff);
+ const sales=allSales.filter(s=>typeof s.date==="string"&&s.date>=first&&s.date<=last);
+ const days={},products=new Map();let total=0,third=0;
+ for(const sale of sales){const thirdAmount=Number(sale.thirdPartyTotal||0),own=Number(sale.businessTotal??(sale.total-thirdAmount));total+=own;third+=thirdAmount;days[sale.date]=(days[sale.date]||0)+own;for(const i of sale.items||[]){if(i.thirdParty)continue;const name=String(i.name).replace(/ · Locatario$/,"");products.set(name,(products.get(name)||0)+1);}}
+ return {first,last,sales,days,products,total,third};
+}
 function renderStats(){
  const period=document.getElementById("statsPeriod");if(!period)return;
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-Number(period.value==="all"?0:period.value)+1);
- const key=period.value==="all"?"":cutoff.getFullYear()+"-"+String(cutoff.getMonth()+1).padStart(2,"0")+"-"+String(cutoff.getDate()).padStart(2,"0");
- const sales=state.sales.filter(s=>s.date>=key&&s.date<=todayKey()),days={},products=new Map();let total=0,third=0;
- for(const sale of sales){const own=sale.businessTotal??(sale.total-(sale.thirdPartyTotal||0));total+=own;third+=sale.thirdPartyTotal||0;days[sale.date]=(days[sale.date]||0)+own;for(const i of sale.items||[]){if(i.thirdParty)continue;const name=String(i.name).replace(/ · Locatario$/,"");products.set(name,(products.get(name)||0)+1);}}
+ const {first,last,sales,days,products,total,third}=aggregateStats(state.sales,period.value);
+ document.getElementById("statsRange").textContent=first?first+" a "+last+" · incluye hoy y las cajas cerradas":"Todo el historial hasta "+last;
+ document.getElementById("statsAudit").textContent=state.sales.length+" ventas guardadas en total en este dispositivo. El corte de caja no borra ventas; eliminar una venta o restaurar un respaldo puede cambiar estos totales.";
  document.getElementById("statsSummary").innerHTML='<div class="cash-metrics"><div><small>Ventas propias</small><strong>'+money(total)+'</strong></div><div><small>Operaciones</small><strong>'+sales.length+'</strong></div><div><small>Ventas de terceros</small><strong>'+money(third)+'</strong></div></div>';
- document.getElementById("statsDays").innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>'<div class="stat-line"><span>'+escapeHtml(d)+'</span><strong>'+money(v)+'</strong></div>').join("")||'<p class="empty-state">Sin ventas en el periodo.</p>';
+ document.getElementById("statsDays").innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>'<div class="stat-line"><span>'+escapeHtml(d)+' · '+(state.cashDays[d]?.closed?"Caja cerrada":"Sin corte vigente")+'</span><strong>'+money(v)+'</strong></div>').join("")||'<p class="empty-state">Sin ventas en el periodo. Revisa Todas las fechas en Historial.</p>';
  document.getElementById("statsProducts").innerHTML=[...products].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>'<div class="stat-line"><span>'+escapeHtml(n)+'</span><strong>'+v+'</strong></div>').join("")||'<p class="empty-state">Sin productos registrados.</p>';
 }
 function validBackup(b){
