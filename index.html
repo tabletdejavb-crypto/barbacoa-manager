@@ -140,7 +140,7 @@ dialog form { display:grid; gap:15px; }
 
 .drink-switch{margin:8px 0 12px;width:100%;box-sizing:border-box}.drink-mode-button{flex:1;border:0;border-radius:9px;padding:11px 8px;background:transparent;color:var(--muted);font-weight:700}.drink-mode-button.active{background:var(--surface-2);color:var(--text)}.sister-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 14px}.sister-table th,.sister-table td{padding:10px 4px;border-bottom:1px solid var(--border);text-align:left}.sister-table th:first-child,.sister-table td:first-child{text-align:center}.sister-table th:last-child,.sister-table td:last-child{text-align:right;white-space:nowrap}.sister-table thead{color:var(--muted)}
 
-</style>
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs .tab{flex:1 1 28%;min-width:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.stock-row small{display:block;color:var(--muted)}.stock-low{color:var(--danger)}.stock-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stock-log{max-height:320px;overflow:auto}.stat-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}.restore-note{font-size:13px;color:var(--muted)}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -170,7 +170,7 @@ dialog form { display:grid; gap:15px; }
         <button class="tab active" data-view="salesView">Ventas</button>
         <button class="tab" data-view="cashView">Caja</button>
         <button class="tab" data-view="historyView">Historial</button>
-        <button class="tab" data-view="settingsView">Precios</button>
+        <button class="tab" data-view="settingsView">Precios</button><button class="tab" data-view="inventoryView">Inventario</button><button class="tab" data-view="statsView">Estadísticas</button>
       </nav>
 
       <section id="salesView" class="view active">
@@ -244,7 +244,7 @@ dialog form { display:grid; gap:15px; }
       </section>
 
       <section id="cashView" class="view">
-        <div class="section-heading"><div><p class="eyebrow">CONTROL DEL EFECTIVO</p><h2>Caja y corte diario</h2></div><button class="secondary-button" id="backupDataButton" type="button">Descargar respaldo</button></div>
+        <div class="section-heading"><div><p class="eyebrow">CONTROL DEL EFECTIVO</p><h2>Caja y corte diario</h2></div><button class="secondary-button" id="backupDataButton" type="button">Descargar respaldo</button></div><div class="panel cash-form-panel"><button class="secondary-button" type="button" id="restoreBackupButton">Restaurar respaldo JSON</button><input id="restoreBackupInput" class="hidden" type="file" accept=".json,application/json"><p class="restore-note">Restaurar reemplaza los registros actuales. Descarga primero un respaldo nuevo y guárdalo fuera del navegador.</p></div>
         <div class="panel cash-form-panel"><h3>Ventas de Yoselin · Hoy</h3><div id="sisterSummary"></div></div><div id="cashOpenPanel" class="panel">
           <div class="notice"><strong>Inicio del día</strong><p>Registra cuánto efectivo dejas como fondo inicial. El fondo no cuenta como venta ni ganancia.</p></div>
           <label>Fondo inicial ($)<input id="openingCashInput" type="number" min="0" step="0.01" value="7500" inputmode="decimal"></label>
@@ -312,8 +312,13 @@ dialog form { display:grid; gap:15px; }
         <div id="priceSettings" class="panel"></div>
         <button class="primary-button" id="savePricesButton">Guardar precios</button>
       </section>
+<section id="inventoryView" class="view"><div class="section-heading"><div><p class="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Inventario de bebidas</h2></div></div>
+<div class="panel cash-form-panel"><h3>Registrar existencias o movimiento</h3><p class="restore-note">Primero registra el conteo real de cada producto. El refrigerador representa el total de todos los refrigeradores. Las ventas descuentan de ahí; los productos sin conteo inicial no se descuentan.</p>
+<label>Producto<select id="stockProduct"></select></label><label>Operación<select id="stockAction"><option value="count">Conteo / ajuste de existencias</option><option value="purchase">Entrada a bodega</option><option value="transfer">Pasar de bodega a refrigerador</option><option value="return">Regresar a bodega</option></select></label><div id="stockCountFields" class="stock-fields"><label>Bodega (piezas)<input type="number" id="stockWarehouse" min="0" step="1" inputmode="numeric"></label><label>Refrigerador (piezas)<input type="number" id="stockFridge" min="0" step="1" inputmode="numeric"></label></div><label id="stockQtyField" class="hidden">Cantidad (piezas)<input id="stockQty" type="number" min="1" step="1" inputmode="numeric"></label><button id="stockSave" class="primary-button" type="button">Guardar movimiento</button><p class="restore-note">El inventario no registra gastos automáticamente. Registra las compras pagadas en Caja.</p></div>
+<div class="panel"><h3>Existencias actuales</h3><div id="stockList"></div></div><div class="panel"><h3>Últimos movimientos</h3><div id="stockLog" class="stock-log"></div></div></section>
+<section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><div id="statsSummary"></div><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
-    <footer>Barbacoa Manager <span>· v12.1 · Caja y PWA</span></footer>
+    <footer>Barbacoa Manager <span>· v12.2 · Caja, inventario y PWA</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -411,12 +416,12 @@ function loadState() {
           if (mergedPrices[type][key] == null) mergedPrices[type][key] = defaultPrices[type][key];
         }
       }
-      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {} };
+      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {}, inventory: saved.inventory || {}, stockLog: saved.stockLog || [] };
     }
   } catch (error) {
     console.warn("No se pudieron leer los datos guardados.", error);
   }
-  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {} };
+  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {}, inventory: {}, stockLog: [] };
 }
 
 function persist() {
@@ -424,6 +429,8 @@ function persist() {
   renderSummary();
   renderHistory();
   renderCash();
+  renderInventory();
+  renderStats();
 }
 
 function money(value) {
@@ -600,6 +607,10 @@ function saveCurrentSale(target, mode) {
     thirdPartyTotal: target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0),
     businessTotal: calculateCartTotal(target) - target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0)
   };
+  const stockPlan=planStockSale(sale);
+  if(stockPlan.short.length&&!confirm("Inventario insuficiente: "+stockPlan.short.join(", ")+". ¿Registrar de todos modos? El inventario quedará negativo hasta corregir el conteo."))return;
+  sale.stockDeductions=stockPlan.deductions;
+  for(const [id,qty] of Object.entries(stockPlan.deductions)){state.inventory[id].fridge-=qty;logStock(id,"Venta",0,-qty);}
   state.sales.push(sale);
   target.length = 0;
   receivedInput.value="";
@@ -640,6 +651,7 @@ document.querySelector("#historyList").addEventListener("click", event => {
   if (!sale) return;
   if (state.cashDays[todayKey()]?.closed) return alert("La caja de hoy ya está cerrada. No se pueden modificar sus ventas.");
   if (!confirm(`¿Eliminar esta venta de ${money(sale.total)}? Esta acción no se puede deshacer.`)) return;
+  for(const [id,qty] of Object.entries(sale.stockDeductions||{})){if(state.inventory[id]){state.inventory[id].fridge+=qty;logStock(id,"Venta eliminada",0,qty);}}
   state.sales = state.sales.filter(item => item.id !== sale.id);
   persist();
   renderCash();
@@ -798,12 +810,75 @@ function switchMode(mode) {
   renderSummary();
 }
 
+function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty);}
+function stockName(id){return stockCatalog().find(p=>p.id===id)?.name||id;}
+function logStock(id,label,warehouse,fridge){state.stockLog.push({id,label,warehouse,fridge,date:todayKey(),timestamp:new Date().toISOString()});}
+function planStockSale(sale){const deductions={},short=[];for(const item of sale.items){if(item.category==="drink"&&state.inventory[item.productId])deductions[item.productId]=(deductions[item.productId]||0)+1;}for(const [id,n] of Object.entries(deductions))if(state.inventory[id].fridge<n)short.push(stockName(id));return {deductions,short};}
+function renderInventory(){
+ const list=document.getElementById("stockList");if(!list)return;
+ list.innerHTML='<div class="stock-row"><strong>Producto</strong><strong>Bodega</strong><strong>Refri</strong></div>'+stockCatalog().map(p=>{const n=state.inventory[p.id];return '<div class="stock-row"><div>'+escapeHtml(p.name)+'<small>'+(n?(n.fridge<=3?"Revisar refri":"Registrado"):"Sin conteo inicial")+'</small></div><span>'+(n?n.warehouse:"—")+'</span><span class="'+(n&&n.fridge<=3?"stock-low":"")+'">'+(n?n.fridge:"—")+'</span></div>';}).join("");
+ document.getElementById("stockLog").innerHTML=state.stockLog.slice(-30).reverse().map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+' · '+escapeHtml(m.date)+'</small></span><span>B '+(m.warehouse>0?"+":"")+m.warehouse+' / R '+(m.fridge>0?"+":"")+m.fridge+'</span></div>').join("")||'<p class="empty-state">Sin movimientos de inventario.</p>';
+}
+function syncStockInputs(){const id=document.getElementById("stockProduct").value,a=document.getElementById("stockAction").value,n=state.inventory[id];document.getElementById("stockCountFields").classList.toggle("hidden",a!=="count");document.getElementById("stockQtyField").classList.toggle("hidden",a==="count");document.getElementById("stockWarehouse").value=n?.warehouse??"";document.getElementById("stockFridge").value=n?.fridge??"";document.getElementById("stockQty").value="";}
+function stockChange(){
+ const id=document.getElementById("stockProduct").value,a=document.getElementById("stockAction").value,old=state.inventory[id];
+ if(!stockCatalog().some(p=>p.id===id))return;
+ if(a==="count"){
+ const w=document.getElementById("stockWarehouse"),f=document.getElementById("stockFridge"),warehouse=Number(w.value),fridge=Number(f.value);
+ if(!w.value||!f.value||!Number.isSafeInteger(warehouse)||!Number.isSafeInteger(fridge)||warehouse<0||fridge<0)return alert("Escribe ambos conteos en piezas, incluso si son cero.");
+ state.inventory[id]={warehouse,fridge};logStock(id,old?"Ajuste por conteo":"Conteo inicial",warehouse-(old?.warehouse||0),fridge-(old?.fridge||0));
+ }else{
+ if(!old)return alert("Primero registra el conteo inicial de este producto.");
+ const q=Number(document.getElementById("stockQty").value);
+ if(!Number.isSafeInteger(q)||q<=0)return alert("Escribe una cantidad entera positiva.");
+ let w=0,f=0,label="";
+ if(a==="purchase"){w=q;label="Entrada a bodega";}
+ else if(a==="transfer"){if(old.warehouse<q)return alert("No hay suficientes piezas en bodega.");w=-q;f=q;label="Traslado a refrigerador";}
+ else if(a==="return"){if(old.fridge<q)return alert("No hay suficientes piezas en refrigerador.");w=q;f=-q;label="Regreso a bodega";}
+ else return;
+ old.warehouse+=w;old.fridge+=f;logStock(id,label,w,f);
+ }
+ persist();syncStockInputs();
+}
+function renderStats(){
+ const period=document.getElementById("statsPeriod");if(!period)return;
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-Number(period.value==="all"?0:period.value)+1);
+ const key=period.value==="all"?"":cutoff.getFullYear()+"-"+String(cutoff.getMonth()+1).padStart(2,"0")+"-"+String(cutoff.getDate()).padStart(2,"0");
+ const sales=state.sales.filter(s=>s.date>=key&&s.date<=todayKey()),days={},products=new Map();let total=0,third=0;
+ for(const sale of sales){const own=sale.businessTotal??(sale.total-(sale.thirdPartyTotal||0));total+=own;third+=sale.thirdPartyTotal||0;days[sale.date]=(days[sale.date]||0)+own;for(const i of sale.items||[]){if(i.thirdParty)continue;const name=String(i.name).replace(/ · Locatario$/,"");products.set(name,(products.get(name)||0)+1);}}
+ document.getElementById("statsSummary").innerHTML='<div class="cash-metrics"><div><small>Ventas propias</small><strong>'+money(total)+'</strong></div><div><small>Operaciones</small><strong>'+sales.length+'</strong></div><div><small>Ventas de terceros</small><strong>'+money(third)+'</strong></div></div>';
+ document.getElementById("statsDays").innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>'<div class="stat-line"><span>'+escapeHtml(d)+'</span><strong>'+money(v)+'</strong></div>').join("")||'<p class="empty-state">Sin ventas en el periodo.</p>';
+ document.getElementById("statsProducts").innerHTML=[...products].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,v])=>'<div class="stat-line"><span>'+escapeHtml(n)+'</span><strong>'+v+'</strong></div>').join("")||'<p class="empty-state">Sin productos registrados.</p>';
+}
+function validBackup(b){
+ const d=b?.data,isObj=o=>o&&typeof o==="object"&&!Array.isArray(o),num=n=>typeof n==="number"&&Number.isFinite(n),nonneg=n=>num(n)&&n>=0,qty=n=>Number.isSafeInteger(n),safeId=i=>typeof i==="string"&&/^[a-zA-Z0-9_-]{1,120}$/.test(i),dateKey=k=>typeof k==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(k);
+ if(b?.app!=="Barbacoa Manager"||!isObj(d)||!Array.isArray(d.sales)||!isObj(d.prices)||!isObj(d.cashDays))return false;
+ if(!["surtido","maciza"].every(t=>isObj(d.prices[t])&&Object.values(d.prices[t]).every(v=>v===null||nonneg(v))))return false;
+ if(d.drinkPrices!=null&&(!isObj(d.drinkPrices)||!Object.values(d.drinkPrices).every(v=>v===null||nonneg(v))))return false;
+ if(!d.sales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&typeof s.timestamp==="string"&&nonneg(s.total)&&[s.businessTotal,s.thirdPartyTotal].every(v=>v==null||nonneg(v))&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&(s.stockDeductions==null||(isObj(s.stockDeductions)&&Object.entries(s.stockDeductions).every(([id,q])=>stockCatalog().some(p=>p.id===id)&&qty(q)&&q>0)))))return false;
+ if(!Object.entries(d.cashDays).every(([k,day])=>dateKey(k)&&isObj(day)&&nonneg(day.opening)&&typeof day.opened==="boolean"&&typeof day.closed==="boolean"&&(day.counted==null||nonneg(day.counted))&&Array.isArray(day.movements)&&day.movements.every(m=>isObj(m)&&safeId(m.id)&&typeof m.description==="string"&&nonneg(m.amount)&&["expense","sister","thirdParty","owner"].includes(m.type)&&["cash","external"].includes(m.source))&&(day.cutHistory==null||(Array.isArray(day.cutHistory)&&day.cutHistory.every(c=>isObj(c)&&num(c.counted)&&num(c.expected)&&num(c.difference))))))return false;
+ if(d.inventory!=null&&(!isObj(d.inventory)||!Object.entries(d.inventory).every(([id,n])=>stockCatalog().some(p=>p.id===id)&&isObj(n)&&qty(n.warehouse)&&n.warehouse>=0&&qty(n.fridge))))return false;
+ if(d.stockLog!=null&&(!Array.isArray(d.stockLog)||!d.stockLog.every(m=>isObj(m)&&typeof m.id==="string"&&typeof m.label==="string"&&dateKey(m.date)&&qty(m.warehouse)&&qty(m.fridge))))return false;
+ return true;
+}
+async function restoreBackup(file){
+ if(!file)return;
+ if(file.size>15000000)return alert("El respaldo es demasiado grande.");
+ let backup;try{backup=JSON.parse(await file.text());}catch(e){return alert("No se pudo leer el JSON.");}
+ if(!validBackup(backup))return alert("Respaldo inválido o incompatible. No se cambió ningún registro.");
+ if(!confirm("¿Reemplazar los datos actuales con "+backup.data.sales.length+" ventas del respaldo? Descarga un respaldo actual antes de continuar."))return;
+ const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[]};
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(restored));}catch(e){return alert("No se pudo guardar el respaldo. No se reemplazaron los datos.");}
+ location.reload();
+}
 function switchView(viewId) {
   document.querySelectorAll(".tab").forEach(button => button.classList.toggle("active", button.dataset.view === viewId));
   document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === viewId));
   if (viewId === "historyView") renderHistory();
   if (viewId === "settingsView") renderPriceSettings();
   if (viewId === "cashView") renderCash();
+  if(viewId==="inventoryView")renderInventory();
+  if(viewId==="statsView")renderStats();
 }
 
 document.querySelector("#todayLabel").textContent = new Date().toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" });
@@ -885,7 +960,7 @@ document.querySelector("#editOpeningCashButton").addEventListener("click", () =>
 });
 
 document.querySelector("#backupDataButton").addEventListener("click", () => {
-  const backup = { app: "Barbacoa Manager", version: 10, exportedAt: new Date().toISOString(), data: state };
+  const backup = { app: "Barbacoa Manager", version: 12, exportedAt: new Date().toISOString(), data: state };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -993,6 +1068,14 @@ document.querySelector("#closeCashButton").addEventListener("click", () => {
 });
 
 for(const id of ["cashCountedInput","closingOwnerInput","cashCountMode"])document.getElementById(id).addEventListener("input",renderClosingPreview);
+document.getElementById("stockProduct").innerHTML=stockCatalog().map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");
+document.getElementById("stockProduct").addEventListener("change",syncStockInputs);
+document.getElementById("stockAction").addEventListener("change",syncStockInputs);
+document.getElementById("stockSave").addEventListener("click",stockChange);
+document.getElementById("statsPeriod").addEventListener("change",renderStats);
+document.getElementById("restoreBackupButton").addEventListener("click",()=>document.getElementById("restoreBackupInput").click());
+document.getElementById("restoreBackupInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";restoreBackup(file);});
+syncStockInputs();renderInventory();renderStats();
 makeProductButtons("productGrid", "surtido", cart);
 makeProductButtons("quickSurtidoGrid", "surtido", quickCart);
 makeProductButtons("quickMacizaGrid", "maciza", quickCart);
