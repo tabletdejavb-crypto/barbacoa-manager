@@ -147,6 +147,8 @@ dialog form { display:grid; gap:15px; }
 .cart-qty{display:flex;align-items:center;gap:7px;flex-shrink:0}.cart-qty button{min-width:37px;min-height:37px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:20px;font-weight:700}.cart-qty output{min-width:21px;text-align:center;font-weight:700}.cart-line .group-subtotal{font-size:13px;color:var(--accent);margin-top:5px}.cart-line{padding:7px 0;border-bottom:1px solid var(--border)}.recent-sale{margin-bottom:14px}.recent-sale small,.share-cut small{display:block;color:var(--muted);font-size:11px;margin-top:8px}.recent-actions,.share-cut{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.share-cut small{grid-column:1/-1}.lab-notice{font-size:12px}.cancelled-entry{opacity:.8;border-left:3px solid var(--danger);padding-left:8px}.floating-account{transition:opacity .13s}.floating-account.in-account{opacity:0;pointer-events:none;visibility:hidden}.cancelled-title{margin:16px 0 8px;color:var(--muted)}
 
 .history-sale-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.history-sale-controls button{margin:0;min-height:40px;padding:8px 6px;font-size:12px}.history-sale-controls .history-cancel{color:var(--danger);border-color:var(--danger)}.history-locked{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+
+.change-big{display:block;font-size:clamp(24px,6vw,34px);font-weight:800;color:var(--accent);margin:12px 0}.smart-change{padding:10px;border:1px solid var(--accent-dark);border-radius:10px;margin:8px 0}.smart-change button{margin-top:6px}.day-records{margin-top:12px}.day-records summary{cursor:pointer;font-weight:700;color:var(--accent);padding:8px 0}.pending-card{padding:12px 0;border-bottom:1px solid var(--border)}.pending-card p{font-size:13px;color:var(--muted);margin:5px 0}.pending-actions{display:flex;flex-wrap:wrap;gap:6px}.pending-actions button{flex:1;min-width:90px}.draft-note{color:var(--accent);font-size:13px}.stock-extra{margin-top:12px}.history-payment{font-size:12px;color:var(--muted);margin:6px 0}
 </style>
 </head>
 <body>
@@ -192,6 +194,7 @@ dialog form { display:grid; gap:15px; }
           </div>
         </div>
 
+        <div class="panel cash-form-panel" id="pendingPanel"><h3>Bebidas pendientes de cobro</h3><p class="restore-note">Registra cada bebida al entregarla. Después recupera el pedido para cobrarlo junto con la comida, sin descontar otra vez.</p><label>Mesa / cliente / pedido<input id="pendingName" maxlength="40" placeholder="Ej. Mesa 1"></label><label>Producto<select id="pendingProduct"></select></label><div class="stock-fields"><label>Cantidad<input id="pendingQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Precio<select id="pendingPriceMode"><option value="cliente">Cliente</option><option value="locatario">Locatario</option></select></label></div><button type="button" class="secondary-button" id="pendingAdd">Registrar entrega</button><div id="pendingList"></div></div>
         <div id="individualPanel" class="panel">
           <div class="field-row">
             <label for="saleType">Tipo de barbacoa</label>
@@ -212,14 +215,14 @@ dialog form { display:grid; gap:15px; }
               <h3>Cuenta actual</h3>
               <button class="text-button" id="clearCartButton">Vaciar</button>
             </div>
-            <div id="cartItems" class="cart-items">
+            <p id="cartDraftNote" class="draft-note hidden"></p><div id="cartItems" class="cart-items">
               <p class="empty-state">Todavía no agregas productos.</p>
             </div>
             <div class="cart-total">
               <span>Total</span>
               <strong id="cartTotal">$0.00</strong>
             </div>
-            <div class="payment"><label>Efectivo recibido ($)<input id="cartReceived" type="number" min="0" step="0.01" inputmode="decimal"></label><div class="pay-buttons"><button type="button" class="secondary-button" data-pay="cart" data-amount="100">$100</button><button type="button" class="secondary-button" data-pay="cart" data-amount="200">$200</button><button type="button" class="secondary-button" data-pay="cart" data-amount="500">$500</button><button type="button" class="secondary-button" data-pay="cart" data-amount="1000">$1000</button></div><button type="button" class="secondary-button" id="cartExact">Pago exacto</button><strong id="cartChange"></strong></div><button class="primary-button" id="saveSaleButton" disabled>Registrar cobro</button>
+            <div class="payment"><label>Efectivo recibido ($)<input id="cartReceived" type="number" min="0" step="0.01" inputmode="decimal"></label><div class="pay-buttons"><button type="button" class="secondary-button" data-pay="cart" data-amount="100">$100</button><button type="button" class="secondary-button" data-pay="cart" data-amount="200">$200</button><button type="button" class="secondary-button" data-pay="cart" data-amount="500">$500</button><button type="button" class="secondary-button" data-pay="cart" data-amount="1000">$1000</button></div><button type="button" class="secondary-button" id="cartExact">Pago exacto</button><strong class="change-big" id="cartChange"></strong><div class="smart-change hidden" id="cartSuggestion"><p id="cartSuggestionText"></p><button type="button" class="secondary-button" id="cartSuggestionAdd"></button></div></div><button class="primary-button" id="saveSaleButton" disabled>Registrar cobro</button>
           </div>
         </div>
 
@@ -243,9 +246,9 @@ dialog form { display:grid; gap:15px; }
               <h3>Cuenta actual</h3>
               <button class="text-button" id="clearQuickButton">Vaciar</button>
             </div>
-            <div id="quickItems" class="cart-items"><p class="empty-state">Agrega productos de cualquier grupo.</p></div>
+            <p id="quickDraftNote" class="draft-note hidden"></p><div id="quickItems" class="cart-items"><p class="empty-state">Agrega productos de cualquier grupo.</p></div>
             <div class="cart-total"><span>Total a cobrar</span><strong id="quickTotal">$0.00</strong></div>
-            <div class="payment"><label>Efectivo recibido ($)<input id="quickReceived" type="number" min="0" step="0.01" inputmode="decimal"></label><div class="pay-buttons"><button type="button" class="secondary-button" data-pay="quick" data-amount="100">$100</button><button type="button" class="secondary-button" data-pay="quick" data-amount="200">$200</button><button type="button" class="secondary-button" data-pay="quick" data-amount="500">$500</button><button type="button" class="secondary-button" data-pay="quick" data-amount="1000">$1000</button></div><button type="button" class="secondary-button" id="quickExact">Pago exacto</button><strong id="quickChange"></strong></div><button class="primary-button" id="saveQuickButton" disabled>Registrar cobro</button>
+            <div class="payment"><label>Efectivo recibido ($)<input id="quickReceived" type="number" min="0" step="0.01" inputmode="decimal"></label><div class="pay-buttons"><button type="button" class="secondary-button" data-pay="quick" data-amount="100">$100</button><button type="button" class="secondary-button" data-pay="quick" data-amount="200">$200</button><button type="button" class="secondary-button" data-pay="quick" data-amount="500">$500</button><button type="button" class="secondary-button" data-pay="quick" data-amount="1000">$1000</button></div><button type="button" class="secondary-button" id="quickExact">Pago exacto</button><strong class="change-big" id="quickChange"></strong><div class="smart-change hidden" id="quickSuggestion"><p id="quickSuggestionText"></p><button type="button" class="secondary-button" id="quickSuggestionAdd"></button></div></div><button class="primary-button" id="saveQuickButton" disabled>Registrar cobro</button>
           </div>
         </div>
       </section>
@@ -282,7 +285,7 @@ dialog form { display:grid; gap:15px; }
           <div class="panel cash-form-panel">
             <h3>Cerrar caja</h3>
             <p class="notice">Si ya anotaste la entrega a mamá en Movimientos, deja este campo en cero para no duplicarla.</p><label>Entrega adicional a mamá ($)<input id="closingOwnerInput" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label><label>Modalidad de corte<select id="cashCountMode"><option value="partial">Simplificado · sin contar la cubeta de monedas</option><option value="complete">Completo · todo el efectivo</option></select></label><label>Efectivo que queda en caja y que sí contaste ($)<input id="cashCountedInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 7500"></label><div class="notice" id="cashClosingPreview"></div>
-            <button class="primary-button" id="closeCashButton">Realizar corte</button>
+            <label><input type="checkbox" id="archiveOnClose" checked style="width:auto"> Archivar jornada y limpiar las vistas de hoy</label><button class="primary-button" id="closeCashButton">Realizar corte</button>
             <button class="secondary-button hidden" id="reopenCashButton" type="button">Reabrir caja y continuar</button>
             <div id="cashCloseResult" class="hidden"></div><div id="shareCutPanel" class="hidden share-cut"><button id="copyCut" class="secondary-button" type="button">Copiar reporte del corte</button><button id="whatsappCut" class="primary-button" type="button">Compartir por WhatsApp</button><small>Comparte solo con personas de confianza. El reporte no sustituye el respaldo JSON.</small></div>
           </div>
@@ -301,7 +304,7 @@ dialog form { display:grid; gap:15px; }
             <h2>Historial de ventas</h2>
           </div>
         </div>
-        <div class="panel cash-form-panel"><label>Fecha de venta<select id="historyDate"><option value="today">Hoy</option><option value="all">Todas las fechas</option></select></label><p class="restore-note" id="historyInfo"></p><p class="restore-note">Corrige o cancela cualquier cobro de hoy con la caja abierta. Los registros originales quedan en Cancelaciones. Para terminar una corrección, vuelve a registrar el cobro desde la cuenta.</p></div><div id="historyList" class="panel">
+        <div class="panel cash-form-panel"><label>Fecha de venta<select id="historyDate"><option value="today">Jornada activa</option><option value="all">Todas las fechas</option></select></label><p class="restore-note" id="historyInfo"></p><p class="restore-note">Corrige o cancela cualquier cobro de hoy con la caja abierta. Los registros originales quedan en Cancelaciones. Para terminar una corrección, vuelve a registrar el cobro desde la cuenta.</p></div><div id="historyDayMovements" class="panel hidden"></div><div id="historyList" class="panel">
           <p class="empty-state">Aún no hay ventas registradas.</p>
         </div>
       </section>
@@ -322,11 +325,11 @@ dialog form { display:grid; gap:15px; }
 <section id="inventoryView" class="view"><div class="section-heading"><div><p class="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Inventario de bebidas</h2></div></div>
 <div class="panel cash-form-panel"><h3>Registrar existencias o movimiento</h3><p class="restore-note">Primero registra el conteo real de cada producto. El refrigerador representa el total de todos los refrigeradores. Las ventas descuentan de ahí; los productos sin conteo inicial no se descuentan.</p>
 <label>Producto<select id="stockProduct"></select></label><label>Operación<select id="stockAction"><option value="count">Conteo / ajuste de existencias</option><option value="purchase">Entrada a bodega</option><option value="transfer">Pasar de bodega a refrigerador</option><option value="return">Regresar a bodega</option></select></label><div id="stockCountFields" class="stock-fields"><label>Bodega (piezas)<input type="number" id="stockWarehouse" min="0" step="1" inputmode="numeric"></label><label>Refrigerador (piezas)<input type="number" id="stockFridge" min="0" step="1" inputmode="numeric"></label></div><label id="stockQtyField" class="hidden">Cantidad (piezas)<input id="stockQty" type="number" min="1" step="1" inputmode="numeric"></label><button id="stockSave" class="primary-button" type="button">Guardar movimiento</button><p class="restore-note">El inventario no registra gastos automáticamente. Registra las compras pagadas en Caja.</p></div>
-<div class="panel"><h3>Existencias actuales</h3><div id="stockList"></div></div><div class="panel"><h3>Últimos movimientos</h3><div id="stockLog" class="stock-log"></div></div></section>
+<div class="panel cash-form-panel stock-extra"><h3>Entrada por rejas</h3><label>Presentación<select id="caseProduct"></select></label><label>Rejas<input id="caseQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><p id="casePreview" class="restore-note"></p><button type="button" class="primary-button" id="caseSave">Agregar a bodega</button></div><div class="panel cash-form-panel stock-extra"><h3>Consumo y cortesías</h3><label>Bebida<select id="freeProduct"></select></label><label>Cantidad<input id="freeQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Motivo<select id="freeReason"><option>Consumo familiar</option><option>Consumo de empleado</option><option>Cortesía a locatario</option><option>Cortesía a cliente</option><option>Merma / daño</option></select></label><label>Origen<select id="freeSource"><option value="fridge">Refrigerador</option><option value="warehouse">Bodega</option></select></label><button type="button" class="secondary-button" id="freeSave">Registrar salida sin cobro</button></div><div class="panel"><h3>Existencias actuales</h3><div id="stockList"></div></div><div class="panel"><h3>Últimos movimientos</h3><div id="stockLog" class="stock-log"></div></div></section>
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v12.5.1 · Venta ágil y correcciones</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0 · Inventario y jornadas</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -405,6 +408,7 @@ const isSoda = p => /^(coca|zero|sidral|yoli|fresca|fanta)/.test(p.id);
 const defaultDrinkPrices = Object.fromEntries(drinkProducts.map(product => [product.id, product.price]));
 
 let state = loadState();
+const drafts=new Map();
 let cart = [];
 let quickCart = [];
 let activeCustomTarget = cart;
@@ -424,12 +428,12 @@ function loadState() {
           if (mergedPrices[type][key] == null) mergedPrices[type][key] = defaultPrices[type][key];
         }
       }
-      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {}, inventory: saved.inventory || {}, stockLog: saved.stockLog || [], cancelledSales: saved.cancelledSales || [] };
+      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {}, inventory: saved.inventory || {}, stockLog: saved.stockLog || [], cancelledSales: saved.cancelledSales || [], pendingOrders: saved.pendingOrders || [] };
     }
   } catch (error) {
     console.warn("No se pudieron leer los datos guardados.", error);
   }
-  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {}, inventory: {}, stockLog: [], cancelledSales: [] };
+  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {}, inventory: {}, stockLog: [], cancelledSales: [], pendingOrders: [] };
 }
 
 function persist() {
@@ -440,6 +444,9 @@ function persist() {
   renderInventory();
   renderStats();
   renderRecentSale();
+  renderPending();
+  makeDrinkButtons("drinkGrid",quickCart);makeDrinkButtons("individualDrinkGrid",cart);
+  renderCashClosings();
 }
 
 function money(value) {
@@ -497,13 +504,15 @@ function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
   drinkProducts.forEach(product => {
     if (localMode && (!localEligible(product) || state.drinkPrices[product.id] == null || state.drinkPrices[product.id] === "")) return;
     const price = localMode ? (product.id.endsWith("500") ? 20 : 25) : state.drinkPrices[product.id];
+    if(price==null||price===""||!Number.isFinite(Number(price))||Number(price)<=0)return;
+    const stock=state.inventory[product.id];if(!product.thirdParty&&stock&&stock.warehouse<=0&&stock.fridge<=0)return;
     const button = document.createElement("button");
     button.className = "product-button";
     if (price == null || price === "") {
       button.disabled = true;
       button.innerHTML = `<strong>${escapeHtml(product.name)}</strong><span>Precio por configurar</span><small>Editar en Precios</small>`;
     } else {
-      button.innerHTML = `<strong>${escapeHtml(product.name)}</strong><span>${money(Number(price))}</span><small>${product.thirdParty ? "Producto de tercero" : "Tocar para agregar"}</small>`;
+      button.innerHTML = `<strong>${escapeHtml(product.name)}</strong><span>${money(Number(price))}</span><small>${product.thirdParty ? "Producto de tercero" : stock ? (stock.fridge<=0?"Reponer del almacén":"Refri: "+stock.fridge) : "Sin conteo inicial"}</small>`;
       button.addEventListener("click", () => addToCart(targetCart, product.name + (localMode ? " · Locatario" : ""), Number(price), {
         thirdParty: Boolean(product.thirdParty), category: "drink", productId: product.id
       }));
@@ -559,7 +568,7 @@ function calculateCartTotal(target) {
 function groupedCart(target){
  const groups=new Map();
  for(const item of target){
-  const key=item.kind==="individual-taco"?JSON.stringify(["taco",item.type]):JSON.stringify([item.name,item.price,Boolean(item.thirdParty),item.productId||null,item.category||null,item.kind||null,item.type||null]);
+  const key=item.kind==="individual-taco"?JSON.stringify(["taco",item.type]):JSON.stringify([item.name,item.price,Boolean(item.thirdParty),item.productId||null,item.category||null,item.kind||null,item.type||null,item.pendingOrderId||null]);
   if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
  }
  return [...groups.values()];
@@ -577,10 +586,12 @@ function renderCart(target) {
   const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
   minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
   minus.setAttribute("aria-label","Quitar una unidad de "+item.name);plus.setAttribute("aria-label","Agregar una unidad de "+item.name);
+  if(item.pendingOrderId){minus.disabled=true;plus.disabled=true;description.innerHTML+="<small>Entregada · ya descontada</small>";}
   minus.onclick=()=>{const idx=target.findIndex(x=>x.id===group[group.length-1].id);if(idx>=0)target.splice(idx,1);renderCart(target);};
   plus.onclick=()=>{target.push({...item,id:newId()});renderCart(target);};
   controls.append(minus,count,plus);line.append(description,controls);list.append(line);
  }
+ const note=document.getElementById(isQuick?"quickDraftNote":"cartDraftNote"),draft=drafts.get(target);note.classList.toggle("hidden",!draft);note.textContent=draft?.kind==="edit"?"Corrigiendo venta de "+money(draft.original.total)+" · se conserva hasta confirmar":draft?.kind==="pending"?"Pedido "+draft.label+" · bebidas entregadas bloqueadas; añade la comida":"";
  totalNode.textContent=money(calculateCartTotal(target));updatePayment(target);refreshFloatingAccount();
 }
 function newId(){return globalThis.crypto?.randomUUID?.()||"test-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
@@ -611,49 +622,71 @@ function escapeHtml(value) {
 }
 
 function paymentNodes(target) { const prefix=target===quickCart?"quick":"cart"; return [document.getElementById(prefix+"Received"),document.getElementById(prefix+"Change"),document.getElementById(target===quickCart?"saveQuickButton":"saveSaleButton")]; }
-function updatePayment(target) { const [input,out,button]=paymentNodes(target); const total=calculateCartTotal(target); const received=Number(input.value); const valid=input.value!=="" && Number.isFinite(received) && received>=0; const diff=Math.round((received-total)*100)/100; out.textContent=!valid?"Escribe el efectivo recibido o pulsa Pago exacto":diff<0?`Faltan ${money(-diff)}`:`Cambio: ${money(diff)}`; button.disabled=!target.length||!valid||diff<0; }
-function saveCurrentSale(target, mode) {
-  if (!target.length) return;
-  if (getTodayCashDay().closed) return alert("Reabre la caja antes de cobrar.");
- if(!getTodayCashDay().opened&&!confirm("La caja aún no está abierta. ¿Registrar esta venta de todos modos?"))return;
-  const [receivedInput]=paymentNodes(target); const received=Number(receivedInput.value);
-  if (!receivedInput.value || !Number.isFinite(received) || received<calculateCartTotal(target)) return alert("Efectivo insuficiente");
-  const sale = {
-    id: newId(),
-    date: todayKey(),
-    timestamp: new Date().toISOString(),
-    mode, received, change: Math.round((received-calculateCartTotal(target))*100)/100,
-    items: target.map(({name, price, thirdParty, productId, category, kind, type, orderPrice}) => ({name, price, thirdParty: Boolean(thirdParty), productId: productId || null, category: category || null, ...(kind ? {kind,type,orderPrice} : {})})),
-    total: calculateCartTotal(target),
-    thirdPartyTotal: target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0),
-    businessTotal: calculateCartTotal(target) - target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0)
-  };
-  const stockPlan=planStockSale(sale);
-  if(stockPlan.short.length&&!confirm("Inventario insuficiente: "+stockPlan.short.join(", ")+". ¿Registrar de todos modos? El inventario quedará negativo hasta corregir el conteo."))return;
-  sale.stockDeductions=stockPlan.deductions;
-  for(const [id,qty] of Object.entries(stockPlan.deductions)){state.inventory[id].fridge-=qty;logStock(id,"Venta",0,-qty);}
-  state.sales.push(sale);
-  target.length = 0;
-  receivedInput.value="";
-  renderCart(target);
-  persist();
-  renderRecentSale();
-  alert(`Venta registrada: ${money(sale.total)}`);
-  document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
+function changeSuggestion(total,received){
+ const c=cents(received-total);if(!Number.isFinite(c)||c<=0||!Number.isInteger(c))return null;
+ const ds=[500,200,100,50,20,10,5,2,1];
+ function score(v){let count=0,small=0;for(const d of ds){const n=Math.floor(v/d);v-=n*d;count+=n;if(d===20||d===50)small+=n;}return count*10+small;}
+ const base=score(c);let best=null;
+ for(let extra=1;extra<=20;extra++){const change=c+extra;if(change%100!==0&&change%50!==0&&change%20!==0)continue;const quality=score(change);if(quality>=base)continue;if(!best||quality<best.quality||quality===best.quality&&extra<best.extra)best={extra,change,quality};}
+ return best;
+}
+function updatePayment(target){
+ const [input,out,button]=paymentNodes(target),total=calculateCartTotal(target),received=Number(input.value),valid=input.value!==""&&Number.isFinite(received)&&received>=0,diff=cents(received-total),prefix=target===quickCart?"quick":"cart";
+ out.textContent=!valid?"Escribe el efectivo recibido o pulsa Pago exacto":diff<0?"Faltan "+money(-diff):"Cambio: "+money(diff);
+ button.disabled=!target.length||!valid||diff<0;
+ const suggestion=valid&&target.length&&diff>=0?changeSuggestion(total,received):null,panel=document.getElementById(prefix+"Suggestion");
+ panel.classList.toggle("hidden",!suggestion);
+ if(suggestion){document.getElementById(prefix+"SuggestionText").textContent="Si te da "+money(suggestion.extra)+", entrega "+money(suggestion.change)+" de cambio. Confirma que recibiste el extra.";const add=document.getElementById(prefix+"SuggestionAdd");add.textContent="Agregar "+money(suggestion.extra);add.onclick=()=>{input.value=cents(Number(input.value)+suggestion.extra).toFixed(2);updatePayment(target);};}
+}
+
+function saleInventoryPlan(items,original=null,pending=null){
+ const desired={},delta={},short=[];
+ for(const i of items){if(i.category==="drink"&&state.inventory[i.productId])desired[i.productId]=(desired[i.productId]||0)+1;}
+ const old=original?.stockDeductions||{},pre=pending?.deductions||{};
+ for(const id of new Set([...Object.keys(desired),...Object.keys(old),...Object.keys(pre)])){
+  const n=(desired[id]||0)-(old[id]||0)-(pre[id]||0);if(n)delta[id]=n;
+  if(n>0&&state.inventory[id]?.fridge<n)short.push(stockName(id));
+ }
+ return {deductions:desired,delta,short};
+}
+function saveCurrentSale(target,mode){
+ if(!target.length)return;
+ const day=getTodayCashDay();if(day.closed)return alert("Reabre la caja antes de cobrar.");
+ if(!day.opened&&!confirm("La caja aún no está abierta. ¿Registrar esta venta de todos modos?"))return;
+ const [receivedInput]=paymentNodes(target),received=Number(receivedInput.value),total=cents(calculateCartTotal(target));
+ if(!receivedInput.value||!Number.isFinite(received)||received<total)return alert("Efectivo insuficiente");
+ const draft=drafts.get(target),original=draft?.kind==="edit"?state.sales.find(x=>x.id===draft.original.id):null,pending=draft?.kind==="pending"?state.pendingOrders.find(x=>x.id===draft.id):null;
+ if(draft?.kind==="edit"&&(!original||original.date!==todayKey()))return alert("La venta original ya no está disponible. Vacía la cuenta para salir de la corrección.");
+ if(draft?.kind==="pending"&&(!pending||pending.items.length!==target.filter(x=>x.pendingOrderId===pending.id).length))return alert("El pedido pendiente cambió. Vacía la cuenta y vuelve a cargarlo.");
+ const items=target.map(({name,price,thirdParty,productId,category,kind,type,orderPrice})=>({name,price,thirdParty:Boolean(thirdParty),productId:productId||null,category:category||null,...(kind?{kind,type,orderPrice}:{})}));
+ const thirdPartyTotal=cents(items.reduce((n,i)=>n+(i.thirdParty?i.price:0),0)),plan=saleInventoryPlan(items,original,pending);
+ if(plan.short.length&&!confirm("Inventario insuficiente: "+plan.short.join(", ")+". ¿Registrar y revisar el inventario?"))return;
+ if(original){const recounted=Object.keys(plan.delta).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>original.timestamp&&/conteo/i.test(m.label)));if(recounted&&!confirm("Hay un conteo posterior. Verifica el inventario físico después de corregir. ¿Continuar?"))return;if(!confirm("Sustituir la venta original de "+money(original.total)+" por "+money(total)+"? Comprueba el efectivo entregado o devuelto físicamente."))return;}
+ const sale={id:newId(),date:todayKey(),timestamp:new Date().toISOString(),mode,received:cents(received),change:cents(received-total),items,total,thirdPartyTotal,businessTotal:cents(total-thirdPartyTotal),stockDeductions:plan.deductions,...(original?{correctsSaleId:original.id}:{}),...(pending?{pendingOrderId:pending.id,pendingLabel:pending.label}:{})};
+ const before=JSON.stringify(state);
+ try{
+  for(const [id,n] of Object.entries(plan.delta))if(state.inventory[id]){state.inventory[id].fridge-=n;logStock(id,original?"Corrección de venta":"Venta",0,-n);}
+  if(original){state.cancelledSales.push({...original,cancelledAt:new Date().toISOString(),cancelReason:draft.reason,replacedBy:sale.id});state.sales=state.sales.filter(x=>x.id!==original.id);}
+  if(pending)state.pendingOrders=state.pendingOrders.filter(x=>x.id!==pending.id);
+  state.sales.push(sale);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+ }catch(e){state=JSON.parse(before);return alert("No se pudo guardar. No se modificó la venta original.");}
+ drafts.delete(target);target.length=0;receivedInput.value="";renderCart(target);persist();alert("Venta registrada: "+money(total));document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
 }
 
 function renderHistory() {
   const container = document.getElementById("historyList");
   const filter=document.getElementById("historyDate"),previous=filter.value;
-  const dates=[...new Set([...state.sales,...state.cancelledSales].map(s=>s.date))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
-  filter.innerHTML='<option value="today">Hoy</option><option value="all">Todas las fechas</option>'+dates.filter(d=>d!==todayKey()).map(d=>'<option value="'+d+'">'+d+'</option>').join("");
+  const dates=[...new Set([...state.sales,...state.cancelledSales].map(s=>s.date).concat(Object.keys(state.cashDays).filter(d=>state.cashDays[d].opened)))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+  filter.innerHTML='<option value="today">Jornada activa</option><option value="all">Todas las fechas</option>'+dates.map(d=>'<option value="'+d+'">'+d+(state.cashDays[d]?.closed?" · cerrada":"") +'</option>').join("");
   filter.value=[...filter.options].some(o=>o.value===previous)?previous:"today";
   const selected=filter.value==="today"?todayKey():filter.value;
-  const sales=state.sales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
-  const cancelled=state.cancelledSales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
+  const archived=filter.value==="today"&&state.cashDays[todayKey()]?.closed&&state.cashDays[todayKey()].archiveViews!==false;
+  const sales=archived?[]:state.sales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
+  const cancelled=archived?[]:state.cancelledSales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
+  renderDayMovements(archived?"":selected);
   document.getElementById("historyInfo").textContent=sales.length+" operaciones · "+money(sales.reduce((n,s)=>n+s.total,0))+" cobrados en la selección.";
   if (!sales.length && !cancelled.length) {
-    container.innerHTML = '<p class="empty-state">Aún no hay ventas registradas.</p>';
+    container.innerHTML = archived?'<p class="empty-state">Jornada archivada. Elige su fecha para ver las ventas.</p>':'<p class="empty-state">Aún no hay ventas registradas.</p>';
     return;
   }
   container.innerHTML = "";
@@ -670,6 +703,7 @@ function renderHistory() {
         <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small></div>
         <div class="history-actions"><strong>${money(sale.total)}</strong></div>
       </div>
+      <p class="history-payment">Recibido: ${Number.isFinite(sale.received)?money(sale.received):"No registrado"} · Cambio: ${Number.isFinite(sale.change)?money(sale.change):"No registrado"}</p>
       ${cajaCerrada ? '<small class="history-locked">Solo consulta · jornada anterior o caja cerrada</small>' : `<div class="history-sale-controls"><button class="secondary-button" data-edit-sale="${escapeHtml(sale.id)}" type="button">Corregir cuenta</button><button class="secondary-button history-cancel" data-delete-sale="${escapeHtml(sale.id)}" type="button">Cancelar venta</button></div>`}`;
     container.appendChild(entry);
   });
@@ -681,7 +715,7 @@ document.getElementById("jumpAccount").addEventListener("click",()=>document.get
 document.getElementById("resetRecordsButton").addEventListener("click",()=>{
  if(!confirm("¿Borrar TODAS las ventas, cortes, gastos e inventario de este dispositivo? Conserva los precios. Esta acción es irreversible sin un respaldo. Cierra otras pestañas de la aplicación antes de continuar."))return;
  if(prompt("Para confirmar escribe BORRAR")!=="BORRAR")return alert("Reinicio cancelado.");
- const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[],cancelledSales:[]};
+ const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[],cancelledSales:[],pendingOrders:[]};
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));}catch(e){return alert("No se pudieron reiniciar los datos.");}
  location.reload();
 });
@@ -696,11 +730,13 @@ function reverseSale(sale,edit=false){
  if(!sale||!state.sales.some(x=>x.id===sale.id))return;
  if(sale.date!==todayKey()||getTodayCashDay().closed)return alert("Solo puedes corregir ventas de hoy antes de cerrar caja.");
  const target=(sale.mode==="quick"||sale.mode==="mixed")?quickCart:cart;
- if(edit&&target.length)return alert("Termina o vacía la cuenta pendiente del mismo modo antes de corregir.");
+ if(edit&&(target.length||drafts.has(target)))return alert("Termina o vacía la cuenta pendiente del mismo modo antes de corregir.");
  if(edit&&!sale.items.every(i=>i.kind!=="individual-taco"||Number.isFinite(i.orderPrice)))return alert("Esta cuenta antigua no contiene los datos de descuento necesarios para reeditarla. Puedes cancelarla y registrarla de nuevo.");
  const restored=edit?sale.items.map(i=>({...i,id:newId()})):[];
  if(edit&&Math.abs(calculateCartTotal(restored)-sale.total)>0.005)return alert("No se puede reconstruir el precio original. Cancela y registra de nuevo.");
- const action=edit?"Corregir y volver a cobrar":"Cancelar el cobro";
+ if(edit){const reason=prompt("Motivo de la corrección:","Modificar pedido");if(!reason?.trim())return;drafts.set(target,{kind:"edit",original:sale,reason:reason.trim().slice(0,160)});target.push(...restored);paymentNodes(target)[0].value=Number.isFinite(sale.received)?String(sale.received):"";switchView("salesView");switchMode(target===quickCart?"quick":"individual");renderCart(target);document.getElementById(target===quickCart?"quickAccount":"individualAccount").scrollIntoView({block:"start"});return;}
+ if([...drafts.values()].some(d=>d.kind==="edit"&&d.original.id===sale.id))return alert("Termina o abandona primero la corrección de esta venta.");
+ const action="Cancelar el cobro";
  if(!confirm(action+" de "+money(sale.total)+"? El registro se restará de caja y se devolverán las piezas al inventario. Ajusta el efectivo físico si corresponde. Esta acción NO reembolsa dinero automáticamente."))return;
  const reason=prompt("Motivo de la corrección (obligatorio):",edit?"Modificar pedido":"Cobro registrado por error");if(!reason?.trim())return;
  // If an inventory count intervened after the sale, require a manual check to avoid adding pieces twice.
@@ -798,7 +834,8 @@ function renderCash() {
     document.querySelector("#cashCountedInput").value = day.counted;
   }
   const list = document.querySelector("#cashMovementsList");
-  if (!day.movements.length) list.innerHTML = '<p class="empty-state">Todavía no hay movimientos.</p>';
+  if(day.closed&&day.archiveViews!==false)list.innerHTML='<p class="empty-state">Jornada archivada. Consulta su fecha en Historial de cortes.</p>';
+  else if (!day.movements.length) list.innerHTML = '<p class="empty-state">Todavía no hay movimientos.</p>';
   else list.innerHTML = day.movements.slice().reverse().map(item => `<div class="history-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(item.description)}</strong><small>${item.type === "sister" ? "Pago a Yoselin" : item.type === "thirdParty" ? "Liquidación a tercero" : item.type === "owner" ? "Retiro / entrega a mamá" : "Gasto"} · ${item.source === "cash" ? "Desde caja" : "Dinero externo"}</small></div><strong>${money(item.amount)}</strong></div><div class="movement-actions"><button class="secondary-button movement-action" data-edit-movement="${item.id}" ${day.closed ? "disabled" : ""}>Editar</button><button class="text-button movement-action" data-delete-movement="${item.id}" ${day.closed ? "disabled" : ""}>Eliminar</button></div></div>`).join("");
 }
 
@@ -829,7 +866,7 @@ function renderCashClosings() {
     container.innerHTML = '<p class="empty-state">Todavía no hay cortes guardados.</p>';
     return;
   }
-  container.innerHTML = entries.map(cut => `<div class="history-entry cash-closing-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(cut.date)} · ${cut.archived ? "Corte anterior" : "Corte vigente"}</strong><small>${cut.closedAt ? new Date(cut.closedAt).toLocaleString("es-MX") : ""}</small></div><strong>${money(cut.counted)}</strong></div><div class="closing-details"><span>Esperado: ${money(cut.expected)}</span><span>${cutLabel(cut.countMode||"complete",cut.difference)}: ${cutDisplay(cut.countMode||"complete",cut.difference)}</span>${cut.owner!=null?`<span>Retiro: ${money(cut.owner)}</span>`:""}</div></div>`).join("");
+  container.innerHTML = entries.map(cut => `<div class="history-entry cash-closing-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(cut.date)} · ${cut.archived ? "Corte anterior" : "Corte vigente"}</strong><small>${cut.closedAt ? new Date(cut.closedAt).toLocaleString("es-MX") : ""}</small></div><strong>${money(cut.counted)}</strong></div><div class="closing-details"><span>Esperado: ${money(cut.expected)}</span><span>${cutLabel(cut.countMode||"complete",cut.difference)}: ${cutDisplay(cut.countMode||"complete",cut.difference)}</span>${cut.owner!=null?`<span>Retiro: ${money(cut.owner)}</span>`:""}</div><button type="button" class="secondary-button" data-open-day="${escapeHtml(cut.date)}">Ver ventas y movimientos del día</button></div>`).join("");
 }
 
 function renderPriceSettings() {
@@ -886,6 +923,65 @@ function switchMode(mode) {
   requestAnimationFrame(refreshAccountVisibility);
 }
 
+function clearDraft(target){
+ if(drafts.has(target)&&!confirm("¿Abandonar esta cuenta? La venta original o el pedido pendiente seguirán guardados."))return;
+ drafts.delete(target);target.length=0;paymentNodes(target)[0].value="";renderCart(target);
+}
+function renderDayMovements(date){
+ const panel=document.getElementById("historyDayMovements"),day=state.cashDays[date];panel.classList.toggle("hidden",!day||!date||date==="all");
+ if(!day||!date||date==="all")return;
+ const labels={expense:"Gasto",sister:"Entrega a Yoselin",thirdParty:"Pago a tercero",owner:"Retiro"};
+ const log=state.stockLog.filter(m=>m.date===date);
+ panel.innerHTML="<h3>Movimientos de "+escapeHtml(date)+"</h3>"+(day.movements||[]).map(m=>'<div class="stat-line"><span>'+escapeHtml(m.description)+'<small style="display:block">'+escapeHtml(labels[m.type]||m.type)+' · '+(m.source==="cash"?"Caja":"Externo")+'</small></span><strong>'+money(m.amount)+'</strong></div>').join("")+(!day.movements.length?'<p class="empty-state">Sin movimientos de caja.</p>':'')+'<details class="day-records"><summary>Inventario del día ('+log.length+' movimientos)</summary>'+log.map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+'</small></span><span>B '+m.warehouse+' / R '+m.fridge+'</span></div>').join("")+'</details>';
+}
+function availablePendingPrice(p,mode){const base=state.drinkPrices[p.id];if(base==null||base===""||!Number.isFinite(Number(base))||Number(base)<=0)return null;if(mode==="locatario")return localEligible(p)?(p.id.endsWith("500")?20:25):null;return Number(base);}
+function renderPending(){
+ const select=document.getElementById("pendingProduct"),list=document.getElementById("pendingList");if(!select||!list)return;
+ const mode=document.getElementById("pendingPriceMode").value,old=select.value;
+ select.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,mode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+' · '+money(availablePendingPrice(p,mode))+'</option>').join("");
+ if([...select.options].some(o=>o.value===old))select.value=old;
+ list.innerHTML=state.pendingOrders.map(p=>'<div class="pending-card"><strong>'+escapeHtml(p.label)+' · '+money(p.items.reduce((n,i)=>n+i.price,0))+'</strong><p>'+escapeHtml(p.items.map(i=>i.name).join(", "))+'</p><div class="pending-actions"><button type="button" class="secondary-button" data-pending-checkout="'+escapeHtml(p.id)+'">Cobrar pedido</button><button type="button" class="secondary-button" data-pending-return="'+escapeHtml(p.id)+'">Devuelto sin abrir</button><button type="button" class="secondary-button" data-pending-free="'+escapeHtml(p.id)+'">Salida sin cobro</button></div></div>').join("")||'<p class="empty-state">No hay bebidas pendientes.</p>';
+}
+function pendingAdd(){
+ if(getTodayCashDay().closed)return alert("Reabre la caja antes de registrar entregas.");
+ const label=document.getElementById("pendingName").value.trim(),id=document.getElementById("pendingProduct").value,qty=Number(document.getElementById("pendingQty").value),mode=document.getElementById("pendingPriceMode").value,p=drinkProducts.find(x=>x.id===id);
+ if(!label||!p||!Number.isSafeInteger(qty)||qty<1||qty>500)return alert("Completa pedido, bebida y cantidad.");
+ const price=availablePendingPrice(p,mode),stock=state.inventory[id];if(price==null)return alert("Producto sin precio.");if(!p.thirdParty&&(!stock||stock.fridge<qty))return alert("No hay suficientes piezas en refrigerador.");
+ let order=state.pendingOrders.find(o=>o.label.toLowerCase()===label.toLowerCase());if(order&&[...drafts.values()].some(d=>d.kind==="pending"&&d.id===order.id))return alert("Termina o abandona el cobro de ese pedido antes de agregar otra entrega.");
+ if(!order){order={id:newId(),label,date:todayKey(),items:[],deductions:{}};state.pendingOrders.push(order);}
+ for(let n=0;n<qty;n++)order.items.push({name:p.name+(mode==="locatario"?" · Locatario":""),price,thirdParty:Boolean(p.thirdParty),category:"drink",productId:id});
+ if(!p.thirdParty){stock.fridge-=qty;order.deductions[id]=(order.deductions[id]||0)+qty;logStock(id,"Entrega pendiente · "+label,0,-qty);}
+ persist();document.getElementById("pendingQty").value="1";
+}
+function pendingAction(event){
+ const b=event.target.closest("[data-pending-checkout],[data-pending-return],[data-pending-free]");if(!b)return;
+ if(getTodayCashDay().closed)return alert("Reabre la caja.");
+ const id=b.dataset.pendingCheckout||b.dataset.pendingReturn||b.dataset.pendingFree,order=state.pendingOrders.find(o=>o.id===id);if(!order)return;
+ if([...drafts.values()].some(d=>d.kind==="pending"&&d.id===id))return alert("El pedido está cargado en una cuenta. Termina o vacía esa cuenta primero.");
+ if(b.dataset.pendingCheckout){if(quickCart.length||drafts.has(quickCart))return alert("Termina la cuenta rápida actual primero.");drafts.set(quickCart,{kind:"pending",id,label:order.label});quickCart.push(...order.items.map(i=>({...i,id:newId(),pendingOrderId:id})));switchMode("quick");renderCart(quickCart);document.getElementById("quickSurtidoGrid").scrollIntoView({block:"start"});return;}
+ const returned=Boolean(b.dataset.pendingReturn),reason=returned?"Devolución sin abrir":prompt("Motivo de salida sin cobro:","Cortesía / cliente no pagó");if(!reason?.trim())return;
+ if(!confirm((returned?"¿Todas las bebidas regresaron físicamente sin abrir?":"¿Registrar todas estas bebidas como salida sin cobro, sin devolverlas al inventario?")+" "+order.label))return;
+ for(const [id,qty] of Object.entries(order.deductions)){if(state.inventory[id]){if(returned)state.inventory[id].fridge+=qty;logStock(id,reason.trim().slice(0,100)+" · "+order.label,0,returned?qty:0);}}
+ state.pendingOrders=state.pendingOrders.filter(o=>o.id!==order.id);persist();
+}
+function caseOptions(){
+ const map=stockCatalog().map(p=>({id:p.id,label:p.name,counts:{[p.id]:p.id==="agua1l"||p.id==="coca400"||(/600$/.test(p.id)&&p.id!=="coca600")?12:24}}));
+ return [...map,{id:"mix500",label:"Vidrio multisabor",counts:{sidral500:6,yoli500:6,fanta500:6,fresca500:6}}];
+}
+function caseSelection(){const option=caseOptions().find(p=>p.id===document.getElementById("caseProduct").value),n=Number(document.getElementById("caseQty").value);return {option,n};}
+function previewCase(){const {option,n}=caseSelection();document.getElementById("casePreview").textContent=option&&Number.isSafeInteger(n)&&n>0?Object.entries(option.counts).map(([id,q])=>stockName(id)+": +"+q*n).join(" · "):"Elige presentación y número de rejas.";}
+function saveCase(){
+ const {option,n}=caseSelection();if(!option||!Number.isSafeInteger(n)||n<1||n>10000)return alert("Cantidad de rejas inválida.");
+ const missing=Object.keys(option.counts).filter(id=>!state.inventory[id]);if(missing.length)return alert("Primero registra el conteo inicial de "+missing.map(stockName).join(", ")+".");
+ for(const [id,q] of Object.entries(option.counts)){state.inventory[id].warehouse+=q*n;logStock(id,"Entrada por rejas · "+option.label,q*n,0);}
+ persist();syncStockInputs();
+}
+function freeStock(){
+ if(getTodayCashDay().closed)return alert("Reabre la caja para registrar una salida de hoy.");
+ const id=document.getElementById("freeProduct").value,n=Number(document.getElementById("freeQty").value),reason=document.getElementById("freeReason").value,source=document.getElementById("freeSource").value,stock=state.inventory[id];
+ if(!stock||!Number.isSafeInteger(n)||n<1||stock[source]<n)return alert("Verifica la cantidad y existencias.");
+ stock[source]-=n;logStock(id,reason,source==="warehouse"?-n:0,source==="fridge"?-n:0);persist();syncStockInputs();
+}
 function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty);}
 function stockName(id){return stockCatalog().find(p=>p.id===id)?.name||id;}
 function logStock(id,label,warehouse,fridge){state.stockLog.push({id,label,warehouse,fridge,date:todayKey(),timestamp:new Date().toISOString()});}
@@ -945,6 +1041,7 @@ function validBackup(b){
  if(!Object.entries(d.cashDays).every(([k,day])=>dateKey(k)&&isObj(day)&&nonneg(day.opening)&&typeof day.opened==="boolean"&&typeof day.closed==="boolean"&&(day.counted==null||nonneg(day.counted))&&Array.isArray(day.movements)&&day.movements.every(m=>isObj(m)&&safeId(m.id)&&typeof m.description==="string"&&nonneg(m.amount)&&["expense","sister","thirdParty","owner"].includes(m.type)&&["cash","external"].includes(m.source))&&(day.cutHistory==null||(Array.isArray(day.cutHistory)&&day.cutHistory.every(c=>isObj(c)&&num(c.counted)&&num(c.expected)&&num(c.difference))))))return false;
  if(d.inventory!=null&&(!isObj(d.inventory)||!Object.entries(d.inventory).every(([id,n])=>stockCatalog().some(p=>p.id===id)&&isObj(n)&&qty(n.warehouse)&&n.warehouse>=0&&qty(n.fridge))))return false;
  if(d.cancelledSales!=null&&(!Array.isArray(d.cancelledSales)||!d.cancelledSales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&nonneg(s.total)&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&typeof s.cancelReason==="string")))return false;
+ if(d.pendingOrders!=null&&(!Array.isArray(d.pendingOrders)||!d.pendingOrders.every(o=>isObj(o)&&safeId(o.id)&&typeof o.label==="string"&&dateKey(o.date)&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price)&&i.category==="drink"&&drinkProducts.some(p=>p.id===i.productId))&&isObj(o.deductions)&&Object.entries(o.deductions).every(([id,q])=>stockCatalog().some(p=>p.id===id)&&qty(q)&&q>0))))return false;
  if(d.stockLog!=null&&(!Array.isArray(d.stockLog)||!d.stockLog.every(m=>isObj(m)&&typeof m.id==="string"&&typeof m.label==="string"&&dateKey(m.date)&&qty(m.warehouse)&&qty(m.fridge))))return false;
  return true;
 }
@@ -954,7 +1051,7 @@ async function restoreBackup(file){
  let backup;try{backup=JSON.parse(await file.text());}catch(e){return alert("No se pudo leer el JSON.");}
  if(!validBackup(backup))return alert("Respaldo inválido o incompatible. No se cambió ningún registro.");
  if(!confirm("¿Reemplazar los datos actuales con "+backup.data.sales.length+" ventas del respaldo? Descarga un respaldo actual antes de continuar."))return;
- const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[],cancelledSales:d.cancelledSales||[]};
+ const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[],cancelledSales:d.cancelledSales||[],pendingOrders:d.pendingOrders||[]};
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(restored));}catch(e){return alert("No se pudo guardar el respaldo. No se reemplazaron los datos.");}
  location.reload();
 }
@@ -983,8 +1080,8 @@ document.querySelectorAll("[data-drink-mode]").forEach(button=>button.addEventLi
 
 document.querySelector("#saleType").addEventListener("change", event => makeProductButtons("productGrid", event.target.value, cart));
 
-document.querySelector("#clearCartButton").addEventListener("click", () => { cart.length = 0; renderCart(cart); });
-document.querySelector("#clearQuickButton").addEventListener("click", () => { quickCart.length = 0; renderCart(quickCart); });
+document.querySelector("#clearCartButton").addEventListener("click",()=>clearDraft(cart));
+document.querySelector("#clearQuickButton").addEventListener("click",()=>clearDraft(quickCart));
 document.querySelector("#saveSaleButton").addEventListener("click", () => saveCurrentSale(cart, "individual"));
 document.querySelector("#saveQuickButton").addEventListener("click", () => saveCurrentSale(quickCart, "quick"));
 
@@ -1049,7 +1146,7 @@ document.querySelector("#editOpeningCashButton").addEventListener("click", () =>
 });
 
 document.querySelector("#backupDataButton").addEventListener("click", () => {
-  const backup = { app: "Barbacoa Manager", version: 12, exportedAt: new Date().toISOString(), data: state };
+  const backup = { app: "Barbacoa Manager", version: 13, exportedAt: new Date().toISOString(), data: state };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -1145,15 +1242,16 @@ document.querySelector("#closeCashButton").addEventListener("click", () => {
   const counted = Number(countedRaw);
   if (!Number.isFinite(counted) || counted < 0) return alert("Escribe una cantidad válida.");
   const day=getTodayCashDay();if(!day.opened||day.closed)return alert("La caja debe estar abierta.");
+  if(state.pendingOrders.length||cart.length||quickCart.length||drafts.size)return alert("Antes de cerrar caja, termina o resuelve las cuentas y bebidas pendientes.");
   const delivery=Number(document.querySelector("#closingOwnerInput").value||0);
   if(!Number.isFinite(delivery)||delivery<0)return alert("Escribe una entrega válida.");
   const mode=document.querySelector("#cashCountMode").value;
   const {remaining,difference}=cutMath(cashTotals(day).expected,cents(delivery),cents(counted));
   if(!confirm("¿Confirmas el corte? Entrega nueva: "+money(delivery)+". Efectivo esperado restante: "+money(remaining)+". "+cutLabel(mode,difference)+": "+cutDisplay(mode,difference)))return;
   if(delivery>0)day.movements.push({id:newId(),description:"Entrega a mamá · corte",amount:cents(delivery),type:"owner",source:"cash",timestamp:new Date().toISOString()});
-  day.counted=cents(counted);day.closed=true;day.closedAt=new Date().toISOString();day.countMode=mode;day.cutExpected=remaining;day.cutDifference=difference;day.cutOwner=cashTotals(day).owner;
+  day.archiveViews=document.getElementById("archiveOnClose").checked;day.counted=cents(counted);day.closed=true;day.closedAt=new Date().toISOString();day.countMode=mode;day.cutExpected=remaining;day.cutDifference=difference;day.cutOwner=cashTotals(day).owner;
   document.querySelector("#closingOwnerInput").value="0";
-  persist(); renderCash(); renderCashClosings();
+  document.getElementById("historyDate").value="today";persist(); renderCash(); renderCashClosings();
 });
 
 for(const id of ["cashCountedInput","closingOwnerInput","cashCountMode"])document.getElementById(id).addEventListener("input",renderClosingPreview);
@@ -1164,7 +1262,11 @@ document.getElementById("stockSave").addEventListener("click",stockChange);
 document.getElementById("statsPeriod").addEventListener("change",renderStats);
 document.getElementById("restoreBackupButton").addEventListener("click",()=>document.getElementById("restoreBackupInput").click());
 document.getElementById("restoreBackupInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";restoreBackup(file);});
-syncStockInputs();renderInventory();renderStats();renderRecentSale();
+document.getElementById("pendingPriceMode").addEventListener("change",renderPending);document.getElementById("pendingAdd").onclick=pendingAdd;document.getElementById("pendingList").addEventListener("click",pendingAction);
+document.getElementById("caseProduct").innerHTML=caseOptions().map(o=>'<option value="'+o.id+'">'+escapeHtml(o.label)+'</option>').join("");document.getElementById("caseProduct").onchange=previewCase;document.getElementById("caseQty").oninput=previewCase;document.getElementById("caseSave").onclick=saveCase;previewCase();
+document.getElementById("freeProduct").innerHTML=stockCatalog().map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");document.getElementById("freeSave").onclick=freeStock;
+document.getElementById("cashClosingsList").addEventListener("click",e=>{const b=e.target.closest("[data-open-day]");if(!b)return;switchView("historyView");document.getElementById("historyDate").value=b.dataset.openDay;renderHistory();document.getElementById("historyView").scrollIntoView({block:"start"});});
+syncStockInputs();renderInventory();renderStats();renderRecentSale();renderPending();
 makeProductButtons("productGrid", "surtido", cart);
 makeProductButtons("quickSurtidoGrid", "surtido", quickCart);
 makeProductButtons("quickMacizaGrid", "maciza", quickCart);
