@@ -149,7 +149,26 @@ dialog form { display:grid; gap:15px; }
 .history-sale-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.history-sale-controls button{margin:0;min-height:40px;padding:8px 6px;font-size:12px}.history-sale-controls .history-cancel{color:var(--danger);border-color:var(--danger)}.history-locked{display:block;color:var(--muted);font-size:11px;margin-top:8px}
 
 .change-big{display:block;font-size:clamp(24px,6vw,34px);font-weight:800;color:var(--accent);margin:12px 0}.smart-change{padding:10px;border:1px solid var(--accent-dark);border-radius:10px;margin:8px 0}.smart-change button{margin-top:6px}.day-records{margin-top:12px}.day-records summary{cursor:pointer;font-weight:700;color:var(--accent);padding:8px 0}.pending-card{padding:12px 0;border-bottom:1px solid var(--border)}.pending-card p{font-size:13px;color:var(--muted);margin:5px 0}.pending-actions{display:flex;flex-wrap:wrap;gap:6px}.pending-actions button{flex:1;min-width:90px}.draft-note{color:var(--accent);font-size:13px}.stock-extra{margin-top:12px}.history-payment{font-size:12px;color:var(--muted);margin:6px 0}
-.pending-switch{margin:8px 0 12px}.pending-switch button{flex:1}.pending-switch button.active{border-color:var(--accent);color:var(--accent)}.pending-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pending-product{min-width:0;padding:10px 4px;text-align:center;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}.pending-product strong{font-size:13px;line-height:1.2}.pending-product span{font-size:12px}.pending-product small{font-size:10px}.pending-unit{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;border-bottom:1px solid var(--border)}.pending-unit input{width:20px;min-width:20px;height:20px;flex:none}.pending-unit-info{flex:1;min-width:0;cursor:pointer}.pending-unit-info small{display:block;color:var(--muted);font-size:11px}.pending-unit-actions{display:flex;gap:4px;flex:none}.pending-unit-actions button{padding:6px;font-size:11px}.pending-selection{padding-top:10px;display:grid;gap:8px}.delivered-line{border-left:3px solid #75b995;padding-left:8px;background:#75b99512}.delivered-line .delivered-label{display:block;color:#75b995;font-weight:700}.pending-subheading{font-size:13px;font-weight:bold;color:#75b995;margin:8px 0}.pending-list-group{margin-top:10px}.pending-list-group h4{margin:6px 0;font-size:13px;color:var(--accent)}@media(max-width:360px){.pending-products{grid-template-columns:repeat(2,minmax(0,1fr))}.pending-unit{flex-wrap:wrap}.pending-unit-actions{margin-left:28px}}</style>
+.pending-switch{margin:8px 0 12px}.pending-switch button{flex:1}.pending-switch button.active{border-color:var(--accent);color:var(--accent)}.pending-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pending-product{min-width:0;padding:10px 4px;text-align:center;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}.pending-product strong{font-size:13px;line-height:1.2}.pending-product span{font-size:12px}.pending-product small{font-size:10px}.pending-unit{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;border-bottom:1px solid var(--border)}.pending-unit input{width:20px;min-width:20px;height:20px;flex:none}.pending-unit-info{flex:1;min-width:0;cursor:pointer}.pending-unit-info small{display:block;color:var(--muted);font-size:11px}.pending-unit-actions{display:flex;gap:4px;flex:none}.pending-unit-actions button{padding:6px;font-size:11px}.pending-selection{padding-top:10px;display:grid;gap:8px}.delivered-line{border-left:3px solid #75b995;padding-left:8px;background:#75b99512}.delivered-line .delivered-label{display:block;color:#75b995;font-weight:700}.pending-subheading{font-size:13px;font-weight:bold;color:#75b995;margin:8px 0}.pending-list-group{margin-top:10px}.pending-list-group h4{margin:6px 0;font-size:13px;color:var(--accent)}@media(max-width:360px){.pending-products{grid-template-columns:repeat(2,minmax(0,1fr))}.pending-unit{flex-wrap:wrap}.pending-unit-actions{margin-left:28px}}
+/* V13.0.4: identidad visual de bebidas */
+.drink-accent{--drink-color:#a6aebd}
+.product-button.drink-accent{border-color:var(--drink-color);border-left:4px solid var(--drink-color);background-color:color-mix(in srgb,var(--drink-color) 10%,#20232b)}
+.product-button.drink-accent strong{color:#f6f7f9}
+.product-button.drink-accent>span{color:var(--drink-color);font-weight:750}
+.product-button.drink-accent:active{background-color:color-mix(in srgb,var(--drink-color) 27%,#20232b)}
+.product-button.drink-accent:focus-visible{outline:2px solid var(--drink-color);outline-offset:2px}
+.drink-dot{display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;background:var(--drink-color);margin-right:5px;vertical-align:1px}
+.pending-product.drink-accent{padding-left:6px;padding-right:4px}
+.pending-unit.drink-accent{border-left:3px solid var(--drink-color);padding-left:7px;margin-top:4px}
+.pending-unit.drink-accent:has(input:checked){background:color-mix(in srgb,var(--drink-color) 12%,transparent)}
+.pending-unit-info .drink-dot{width:8px;height:8px;min-width:8px}
+.cart-line.drink-accent{border-left:3px solid var(--drink-color);padding-left:8px}
+.cart-line.drink-accent .group-subtotal{color:var(--drink-color)}
+.cart-line.delivered-line{background:#75b99512}
+.history-drink-chip{display:inline-flex;align-items:center;border:1px solid var(--drink-color);border-radius:6px;padding:3px 6px;margin:2px 3px 2px 0;font-size:11px;line-height:1.3;color:var(--text);background:color-mix(in srgb,var(--drink-color) 8%,transparent);white-space:normal}
+.history-drinks{display:flex;flex-wrap:wrap;margin-top:5px}
+.stock-row.drink-accent{border-left:3px solid var(--drink-color);padding-left:7px}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -330,7 +349,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0.3 · Bebidas por pieza</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.4 · Colores de bebidas</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -494,6 +513,12 @@ function makeProductButtons(containerId, type, targetCart) {
   });
 }
 
+const drinkColors=Object.freeze({agua500:"#56B6FF",agua1l:"#56B6FF",coca400:"#FF6666",coca500:"#FF6666",coca600:"#FF6666",zero500:"#B8BEC8",zero600:"#B8BEC8",sidral500:"#66BB6A",sidral600:"#66BB6A",yoli500:"#D0EC50",yoli600:"#D0EC50",fresca500:"#4DD0C1",fresca600:"#4DD0C1",fanta500:"#FFAA42",fanta600:"#FFAA42",jamaica500:"#E68BBE",jamaica1l:"#E68BBE",jamaicaEspecial:"#C39AFB",hielo:"#A7F0FC"});
+function getProductColor(id){return Object.prototype.hasOwnProperty.call(drinkColors,id)?drinkColors[id]:null;}
+function drinkAccentAttr(id){const color=getProductColor(id);return color?' style="--drink-color:'+color+'"':'';}
+function drinkDot(id){return getProductColor(id)?'<span class="drink-dot" aria-hidden="true"'+drinkAccentAttr(id)+'></span>':"";}
+function applyDrinkAccent(node,id){const color=getProductColor(id);if(color){node.classList.add("drink-accent");node.style.setProperty("--drink-color",color);}}
+function historyDrinkChips(items){const groups=new Map();for(const i of items||[]){if(i.category!=="drink"||!getProductColor(i.productId))continue;const key=JSON.stringify([i.productId,i.name,i.price]);const group=groups.get(key)||{item:i,count:0};group.count++;groups.set(key,group);}if(!groups.size)return "";return '<div class="history-drinks">'+[...groups.values()].map(({item,count})=>'<span class="history-drink-chip"'+drinkAccentAttr(item.productId)+'>'+drinkDot(item.productId)+escapeHtml(count+"× "+pendingShortName(item))+'</span>').join("")+'</div>';}
 function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -510,11 +535,12 @@ function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
       button.disabled = true;
       button.innerHTML = `<strong>${escapeHtml(product.name)}</strong><span>Precio por configurar</span><small>Editar en Precios</small>`;
     } else {
-      button.innerHTML = `<strong>${escapeHtml(product.name)}</strong><span>${money(Number(price))}</span><small>${product.thirdParty ? "Producto de tercero" : stock ? (stock.fridge<=0?"Reponer del almacén":"Refri: "+stock.fridge) : "Sin conteo inicial"}</small>`;
+      button.innerHTML = `<strong>${drinkDot(product.id)}${escapeHtml(product.name)}</strong><span>${money(Number(price))}</span><small>${product.thirdParty ? "Producto de tercero" : stock ? (stock.fridge<=0?"Reponer del almacén":"Refri: "+stock.fridge) : "Sin conteo inicial"}</small>`;
       button.addEventListener("click", () => addToCart(targetCart, product.name + (localMode ? " · Locatario" : ""), Number(price), {
         thirdParty: Boolean(product.thirdParty), category: "drink", productId: product.id
       }));
     }
+    applyDrinkAccent(button,product.id);
     container.appendChild(button);
     if (isSoda(product)) {
       button.classList.add("soda-photo");
@@ -524,7 +550,7 @@ function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
   });
   if (localMode) return;
   const special = document.createElement("button"); special.className="product-button";
-  special.textContent="Jamaica especial · Precio variable";
+  applyDrinkAccent(special,"jamaicaEspecial");special.innerHTML="<strong>"+drinkDot("jamaicaEspecial")+"Jamaica especial</strong><span>Precio variable</span>";
   special.onclick=()=>{ const raw=prompt("Precio de jamaica especial ($)"); if(raw===null || !raw.trim()) return; const price=Number(raw); if(!Number.isFinite(price)||price<=0) return alert("Precio inválido"); addToCart(targetCart,"Jamaica especial",price,{thirdParty:true,category:"drink",productId:"jamaicaEspecial"}); };
   container.appendChild(special);
 }
@@ -580,8 +606,9 @@ function renderCart(target) {
   const item=group[0],qty=group.length,taco=item.kind==="individual-taco";
   if(item.pendingOrderId&&!hadDelivered){const h=document.createElement("p");h.className="pending-subheading";h.textContent="BEBIDAS ENTREGADAS · YA INCLUIDAS";list.append(h);hadDelivered=true;}else if(!item.pendingOrderId&&hadDelivered&&!hadNew){const h=document.createElement("p");h.className="pending-subheading";h.textContent="PRODUCTOS AGREGADOS AHORA";list.append(h);hadNew=true;}
   const line=document.createElement("div");line.className="cart-line"+(item.pendingOrderId?" delivered-line":"");
+  if(item.category==="drink")applyDrinkAccent(line,item.productId);
   const description=document.createElement("div");
-  description.innerHTML=`<strong>${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
+  description.innerHTML=`<strong>${item.category==="drink"?drinkDot(item.productId):""}${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
   const controls=document.createElement("div");controls.className="cart-qty";
   const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
   minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
@@ -694,13 +721,13 @@ function renderHistory() {
     const entry = document.createElement("div");
     entry.className = "history-entry";
     const time = new Date(sale.timestamp).toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit"});
-    const names = sale.items.map(item => item.name).join(", ");
+    const names = sale.items.filter(item=>item.category!=="drink"||!getProductColor(item.productId)).map(item => item.name).join(", ");
     const modeName = sale.mode === "quick" || sale.mode === "mixed" ? "Rápida" : "Individual";
     const thirdPartyNote = sale.thirdPartyTotal ? ` · Incluye ${money(sale.thirdPartyTotal)} de productos de terceros` : "";
     const cajaCerrada = sale.date!==todayKey() || Boolean(state.cashDays[sale.date]?.closed);
     entry.innerHTML = `
       <div class="history-line">
-        <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small></div>
+        <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small>${historyDrinkChips(sale.items)}</div>
         <div class="history-actions"><strong>${money(sale.total)}</strong></div>
       </div>
       <p class="history-payment">Recibido: ${Number.isFinite(sale.received)?money(sale.received):"No registrado"} · Cambio: ${Number.isFinite(sale.change)?money(sale.change):"No registrado"}</p>
@@ -976,9 +1003,9 @@ function renderPending(){
  document.getElementById("pendingBadge").textContent="("+n+" piezas)";
  document.getElementById("pendingNameRow").classList.toggle("hidden",pendingMode!=="locatario");
  for(const [id,mode] of [["pendingClient","cliente"],["pendingLocal","locatario"]]){const button=document.getElementById(id);button.classList.toggle("active",mode===pendingMode);button.setAttribute("aria-pressed",String(mode===pendingMode));}
- products.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,pendingMode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<button type="button" class="product-button pending-product" data-deliver="'+p.id+'"><strong>'+escapeHtml(pendingShortName(p))+'</strong><span>'+money(availablePendingPrice(p,pendingMode))+'</span><small>'+(p.thirdParty?"Tercero":"Refri: "+state.inventory[p.id].fridge)+'</small></button>').join("")||'<p class="empty-state">No hay bebidas disponibles para entregar. Revisa precios e inventario.</p>';
+ products.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,pendingMode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<button type="button" class="product-button pending-product drink-accent" data-deliver="'+p.id+'"'+drinkAccentAttr(p.id)+'><strong>'+drinkDot(p.id)+escapeHtml(pendingShortName(p))+'</strong><span>'+money(availablePendingPrice(p,pendingMode))+'</span><small>'+(p.thirdParty?"Tercero":"Refri: "+state.inventory[p.id].fridge)+'</small></button>').join("")||'<p class="empty-state">No hay bebidas disponibles para entregar. Revisa precios e inventario.</p>';
  const groups=new Map();for(const o of state.pendingOrders){const key=o.customerType==="cliente"?"Clientes · sin nombre":o.customerType==="locatario"?"Locatario · "+o.label:"Pedido anterior · "+o.label;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}
- list.innerHTML=[...groups].map(([label,orders])=>'<div class="pending-list-group"><h4>'+escapeHtml(label)+'</h4>'+orders.map(o=>{const locked=pendingLocked(o.id),id=escapeHtml(o.id),name=o.items.length===1?pendingShortName(o.items[0]):o.items.map(i=>pendingShortName(i)).join(", ");return '<div class="pending-unit"><input type="checkbox" id="pu-'+id+'" data-select-pending="'+id+'" '+(pendingSelected.has(o.id)&&!locked?"checked ":"")+(locked?"disabled":"")+'><label class="pending-unit-info" for="pu-'+id+'"><strong>'+escapeHtml(name)+'</strong><small>'+money(o.items.reduce((n,i)=>n+i.price,0))+' · '+(locked?"En cuenta de cobro":o.items.length>1?o.items.length+" piezas (pedido anterior)":o.createdAt?new Date(o.createdAt).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):"1 pieza")+'</small></label><div class="pending-unit-actions"><button type="button" class="secondary-button" data-pending-return="'+id+'" '+(locked?"disabled":"")+'>Regresó</button><button type="button" class="secondary-button" data-pending-free="'+id+'" '+(locked?"disabled":"")+'>Sin cobro</button></div></div>';}).join("")+'</div>').join("")||'<p class="empty-state">No hay bebidas pendientes.</p>';
+ list.innerHTML=[...groups].map(([label,orders])=>'<div class="pending-list-group"><h4>'+escapeHtml(label)+'</h4>'+orders.map(o=>{const locked=pendingLocked(o.id),id=escapeHtml(o.id),name=o.items.length===1?pendingShortName(o.items[0]):o.items.map(i=>pendingShortName(i)).join(", ");const colorId=o.items.every(i=>i.productId===o.items[0]?.productId)?o.items[0]?.productId:null;return '<div class="pending-unit'+(getProductColor(colorId)?' drink-accent':'')+'"'+drinkAccentAttr(colorId)+'><input type="checkbox" id="pu-'+id+'" data-select-pending="'+id+'" '+(pendingSelected.has(o.id)&&!locked?"checked ":"")+(locked?"disabled":"")+'><label class="pending-unit-info" for="pu-'+id+'"><strong>'+drinkDot(colorId)+escapeHtml(name)+'</strong><small>'+money(o.items.reduce((n,i)=>n+i.price,0))+' · '+(locked?"En cuenta de cobro":o.items.length>1?o.items.length+" piezas (pedido anterior)":o.createdAt?new Date(o.createdAt).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):"1 pieza")+'</small></label><div class="pending-unit-actions"><button type="button" class="secondary-button" data-pending-return="'+id+'" '+(locked?"disabled":"")+'>Regresó</button><button type="button" class="secondary-button" data-pending-free="'+id+'" '+(locked?"disabled":"")+'>Sin cobro</button></div></div>';}).join("")+'</div>').join("")||'<p class="empty-state">No hay bebidas pendientes.</p>';
  renderPendingSelection();
 }
 function pendingAdd(id){
@@ -1037,7 +1064,7 @@ function logStock(id,label,warehouse,fridge){state.stockLog.push({id,label,wareh
 function planStockSale(sale){const deductions={},short=[];for(const item of sale.items){if(item.category==="drink"&&state.inventory[item.productId])deductions[item.productId]=(deductions[item.productId]||0)+1;}for(const [id,n] of Object.entries(deductions))if(state.inventory[id].fridge<n)short.push(stockName(id));return {deductions,short};}
 function renderInventory(){
  const list=document.getElementById("stockList");if(!list)return;
- list.innerHTML='<div class="stock-row"><strong>Producto</strong><strong>Bodega</strong><strong>Refri</strong></div>'+stockCatalog().map(p=>{const n=state.inventory[p.id];return '<div class="stock-row"><div>'+escapeHtml(p.name)+'<small>'+(n?(n.fridge<=3?"Revisar refri":"Registrado"):"Sin conteo inicial")+'</small></div><span>'+(n?n.warehouse:"—")+'</span><span class="'+(n&&n.fridge<=3?"stock-low":"")+'">'+(n?n.fridge:"—")+'</span></div>';}).join("");
+ list.innerHTML='<div class="stock-row"><strong>Producto</strong><strong>Bodega</strong><strong>Refri</strong></div>'+stockCatalog().map(p=>{const n=state.inventory[p.id];return '<div class="stock-row drink-accent"'+drinkAccentAttr(p.id)+'><div>'+drinkDot(p.id)+escapeHtml(p.name)+'<small>'+(n?(n.fridge<=3?"Revisar refri":"Registrado"):"Sin conteo inicial")+'</small></div><span>'+(n?n.warehouse:"—")+'</span><span class="'+(n&&n.fridge<=3?"stock-low":"")+'">'+(n?n.fridge:"—")+'</span></div>';}).join("");
  document.getElementById("stockLog").innerHTML=state.stockLog.slice(-30).reverse().map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+' · '+escapeHtml(m.date)+'</small></span><span>B '+(m.warehouse>0?"+":"")+m.warehouse+' / R '+(m.fridge>0?"+":"")+m.fridge+'</span></div>').join("")||'<p class="empty-state">Sin movimientos de inventario.</p>';
 }
 function syncStockInputs(){const id=document.getElementById("stockProduct").value,a=document.getElementById("stockAction").value,n=state.inventory[id];document.getElementById("stockCountFields").classList.toggle("hidden",a!=="count");document.getElementById("stockQtyField").classList.toggle("hidden",a==="count");document.getElementById("stockWarehouse").value=n?.warehouse??"";document.getElementById("stockFridge").value=n?.fridge??"";document.getElementById("stockQty").value="";}
