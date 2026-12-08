@@ -194,7 +194,7 @@ dialog form { display:grid; gap:15px; }
           </div>
         </div>
 
-        <div class="panel cash-form-panel" id="pendingPanel"><h3>Bebidas pendientes de cobro</h3><p class="restore-note">Registra cada bebida al entregarla. Después recupera el pedido para cobrarlo junto con la comida, sin descontar otra vez.</p><label>Mesa / cliente / pedido<input id="pendingName" maxlength="40" placeholder="Ej. Mesa 1"></label><label>Producto<select id="pendingProduct"></select></label><div class="stock-fields"><label>Cantidad<input id="pendingQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Precio<select id="pendingPriceMode"><option value="cliente">Cliente</option><option value="locatario">Locatario</option></select></label></div><button type="button" class="secondary-button" id="pendingAdd">Registrar entrega</button><div id="pendingList"></div></div>
+        <details class="panel cash-form-panel day-records" id="pendingPanel"><summary>Bebidas pendientes de cobro <span id="pendingBadge"></span></summary><p class="restore-note">Registra cada bebida al entregarla. Después recupera el pedido para cobrarlo junto con la comida, sin descontar otra vez.</p><label>Mesa / cliente / pedido<input id="pendingName" maxlength="40" placeholder="Ej. Mesa 1"></label><label>Producto<select id="pendingProduct"></select></label><div class="stock-fields"><label>Cantidad<input id="pendingQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Precio<select id="pendingPriceMode"><option value="cliente">Cliente</option><option value="locatario">Locatario</option></select></label></div><button type="button" class="secondary-button" id="pendingAdd">Registrar entrega</button><div id="pendingList"></div></details>
         <div id="individualPanel" class="panel">
           <div class="field-row">
             <label for="saleType">Tipo de barbacoa</label>
@@ -676,7 +676,7 @@ function saveCurrentSale(target,mode){
 function renderHistory() {
   const container = document.getElementById("historyList");
   const filter=document.getElementById("historyDate"),previous=filter.value;
-  const dates=[...new Set([...state.sales,...state.cancelledSales].map(s=>s.date).concat(Object.keys(state.cashDays).filter(d=>state.cashDays[d].opened)))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+  const dates=[...new Set([...state.sales,...state.cancelledSales].map(s=>s.date).concat(Object.keys(state.cashDays).filter(d=>state.cashDays[d].opened),state.stockLog.map(m=>m.date)))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
   filter.innerHTML='<option value="today">Jornada activa</option><option value="all">Todas las fechas</option>'+dates.map(d=>'<option value="'+d+'">'+d+(state.cashDays[d]?.closed?" · cerrada":"") +'</option>').join("");
   filter.value=[...filter.options].some(o=>o.value===previous)?previous:"today";
   const selected=filter.value==="today"?todayKey():filter.value;
@@ -928,8 +928,8 @@ function clearDraft(target){
  drafts.delete(target);target.length=0;paymentNodes(target)[0].value="";renderCart(target);
 }
 function renderDayMovements(date){
- const panel=document.getElementById("historyDayMovements"),day=state.cashDays[date];panel.classList.toggle("hidden",!day||!date||date==="all");
- if(!day||!date||date==="all")return;
+ const panel=document.getElementById("historyDayMovements"),day=state.cashDays[date]||{movements:[]};panel.classList.toggle("hidden",!date||date==="all");
+ if(!date||date==="all")return;
  const labels={expense:"Gasto",sister:"Entrega a Yoselin",thirdParty:"Pago a tercero",owner:"Retiro"};
  const log=state.stockLog.filter(m=>m.date===date);
  panel.innerHTML="<h3>Movimientos de "+escapeHtml(date)+"</h3>"+(day.movements||[]).map(m=>'<div class="stat-line"><span>'+escapeHtml(m.description)+'<small style="display:block">'+escapeHtml(labels[m.type]||m.type)+' · '+(m.source==="cash"?"Caja":"Externo")+'</small></span><strong>'+money(m.amount)+'</strong></div>').join("")+(!day.movements.length?'<p class="empty-state">Sin movimientos de caja.</p>':'')+'<details class="day-records"><summary>Inventario del día ('+log.length+' movimientos)</summary>'+log.map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+'</small></span><span>B '+m.warehouse+' / R '+m.fridge+'</span></div>').join("")+'</details>';
@@ -937,6 +937,7 @@ function renderDayMovements(date){
 function availablePendingPrice(p,mode){const base=state.drinkPrices[p.id];if(base==null||base===""||!Number.isFinite(Number(base))||Number(base)<=0)return null;if(mode==="locatario")return localEligible(p)?(p.id.endsWith("500")?20:25):null;return Number(base);}
 function renderPending(){
  const select=document.getElementById("pendingProduct"),list=document.getElementById("pendingList");if(!select||!list)return;
+ document.getElementById("pendingBadge").textContent="("+state.pendingOrders.length+" pedidos)";
  const mode=document.getElementById("pendingPriceMode").value,old=select.value;
  select.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,mode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+' · '+money(availablePendingPrice(p,mode))+'</option>').join("");
  if([...select.options].some(o=>o.value===old))select.value=old;
@@ -948,7 +949,7 @@ function pendingAdd(){
  if(!label||!p||!Number.isSafeInteger(qty)||qty<1||qty>500)return alert("Completa pedido, bebida y cantidad.");
  const price=availablePendingPrice(p,mode),stock=state.inventory[id];if(price==null)return alert("Producto sin precio.");if(!p.thirdParty&&(!stock||stock.fridge<qty))return alert("No hay suficientes piezas en refrigerador.");
  let order=state.pendingOrders.find(o=>o.label.toLowerCase()===label.toLowerCase());if(order&&[...drafts.values()].some(d=>d.kind==="pending"&&d.id===order.id))return alert("Termina o abandona el cobro de ese pedido antes de agregar otra entrega.");
- if(!order){order={id:newId(),label,date:todayKey(),items:[],deductions:{}};state.pendingOrders.push(order);}
+ if(!order){order={id:newId(),label,date:todayKey(),createdAt:new Date().toISOString(),items:[],deductions:{}};state.pendingOrders.push(order);}
  for(let n=0;n<qty;n++)order.items.push({name:p.name+(mode==="locatario"?" · Locatario":""),price,thirdParty:Boolean(p.thirdParty),category:"drink",productId:id});
  if(!p.thirdParty){stock.fridge-=qty;order.deductions[id]=(order.deductions[id]||0)+qty;logStock(id,"Entrega pendiente · "+label,0,-qty);}
  persist();document.getElementById("pendingQty").value="1";
@@ -961,6 +962,7 @@ function pendingAction(event){
  if(b.dataset.pendingCheckout){if(quickCart.length||drafts.has(quickCart))return alert("Termina la cuenta rápida actual primero.");drafts.set(quickCart,{kind:"pending",id,label:order.label});quickCart.push(...order.items.map(i=>({...i,id:newId(),pendingOrderId:id})));switchMode("quick");renderCart(quickCart);document.getElementById("quickSurtidoGrid").scrollIntoView({block:"start"});return;}
  const returned=Boolean(b.dataset.pendingReturn),reason=returned?"Devolución sin abrir":prompt("Motivo de salida sin cobro:","Cortesía / cliente no pagó");if(!reason?.trim())return;
  if(!confirm((returned?"¿Todas las bebidas regresaron físicamente sin abrir?":"¿Registrar todas estas bebidas como salida sin cobro, sin devolverlas al inventario?")+" "+order.label))return;
+ if(returned&&Object.keys(order.deductions).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>(order.createdAt||order.date)&&/conteo/i.test(m.label)))&&!confirm("Hubo un conteo posterior al pedido. Comprueba si esas piezas ya están incluidas antes de devolverlas al inventario. ¿Continuar?"))return;
  for(const [id,qty] of Object.entries(order.deductions)){if(state.inventory[id]){if(returned)state.inventory[id].fridge+=qty;logStock(id,reason.trim().slice(0,100)+" · "+order.label,0,returned?qty:0);}}
  state.pendingOrders=state.pendingOrders.filter(o=>o.id!==order.id);persist();
 }
