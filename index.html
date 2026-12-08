@@ -320,7 +320,8 @@ dialog form { display:grid; gap:15px; }
           Los precios que todavía no conoces quedan pendientes. Puedes modificarlos aquí cuando los confirmes.
         </div>
         <div id="priceSettings" class="panel"></div>
-        <button class="primary-button" id="savePricesButton">Guardar precios</button><div class="panel reset-panel"><h3>Reiniciar registros</h3><p>Borra todas las ventas, cortes, gastos, entregas, existencias y movimientos de inventario guardados en este dispositivo. Conserva los precios configurados. Descarga un respaldo en Caja antes de continuar. No afecta otros dispositivos.</p><button class="secondary-button" id="resetRecordsButton" type="button">Borrar todos los registros</button></div>
+        <button class="primary-button" id="savePricesButton">Guardar precios</button><div class="panel reset-panel"><h3>Reinicio excepcional del historial</h3><p>Para comenzar de cero: elimina todas las ventas, cancelaciones, cortes, gastos, retiros y movimientos históricos de inventario de este dispositivo. Conserva precios y existencias actuales de bodega y refrigerador. No crea una cancelación por cada venta. Descarga un respaldo en Caja y conserva los registros reales antes de continuar. Esta acción no puede deshacerse sin un respaldo.</p><button class="secondary-button" id="resetRecordsButton" type="button">Borrar historial con PIN</button><small>El PIN es una confirmación local; no protege contra acceso al código o al almacenamiento del navegador.</small></div>
+<dialog id="resetHistoryDialog"><form id="resetHistoryForm"><div class="dialog-heading"><h2>Borrar historial</h2><button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">✕</button></div><p>Se eliminarán todas las jornadas y estadísticas de este dispositivo, incluso las archivadas. Los precios y las existencias actuales se conservarán.</p><label>PIN de reinicio<input id="resetHistoryPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><p id="resetHistoryError" role="alert" class="restore-note"></p><button class="secondary-button" id="resetHistoryConfirm" type="submit">Verificar PIN y continuar</button></form></dialog>
       </section>
 <section id="inventoryView" class="view"><div class="section-heading"><div><p class="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Inventario de bebidas</h2></div></div>
 <div class="panel cash-form-panel"><h3>Registrar existencias o movimiento</h3><p class="restore-note">Primero registra el conteo real de cada producto. El refrigerador representa el total de todos los refrigeradores. Las ventas descuentan de ahí; los productos sin conteo inicial no se descuentan.</p>
@@ -329,7 +330,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0.1 · Tortillas y venta ágil</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.2 · Reinicio con PIN</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -708,12 +709,34 @@ function renderHistory() {
 }
 
 document.getElementById("jumpAccount").addEventListener("click",()=>document.getElementById(currentMode==="quick"?"quickAccount":"individualAccount").scrollIntoView({behavior:"smooth",block:"start"}));
+function cleanHistoryState(data){
+ return {...data,sales:[],cashDays:{},stockLog:[],cancelledSales:[],pendingOrders:[]};
+}
+async function validResetPin(pin){
+ if(!/^\d{4}$/.test(pin)||!globalThis.crypto?.subtle)return false;
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pin));
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")==="9baed8fceea6e36d36670d72429d909547165efc038c293a14a41ef2edf83141";
+}
+function hasOpenWork(){return state.pendingOrders.length||cart.length||quickCart.length||drafts.size;}
 document.getElementById("resetRecordsButton").addEventListener("click",()=>{
- if(!confirm("¿Borrar TODAS las ventas, cortes, gastos e inventario de este dispositivo? Conserva los precios. Esta acción es irreversible sin un respaldo. Cierra otras pestañas de la aplicación antes de continuar."))return;
- if(prompt("Para confirmar escribe BORRAR")!=="BORRAR")return alert("Reinicio cancelado.");
- const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[],cancelledSales:[],pendingOrders:[]};
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));}catch(e){return alert("No se pudieron reiniciar los datos.");}
- location.reload();
+ if(hasOpenWork())return alert("Termina las cuentas, correcciones y bebidas pendientes antes de reiniciar.");
+ document.getElementById("resetHistoryForm").reset();document.getElementById("resetHistoryError").textContent="";
+ document.getElementById("resetHistoryDialog").showModal();
+});
+document.getElementById("resetHistoryForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const dialog=document.getElementById("resetHistoryDialog"),input=document.getElementById("resetHistoryPin"),err=document.getElementById("resetHistoryError"),button=document.getElementById("resetHistoryConfirm");
+ if(button.disabled)return;button.disabled=true;
+ const pin=input.value;input.value="";
+ try{
+  if(!await validResetPin(pin)){err.textContent="PIN incorrecto o verificación no disponible.";return;}
+  if(!dialog.open)return;
+  if(hasOpenWork()){err.textContent="Resuelve primero las cuentas pendientes.";return;}
+  if(!confirm("¿Eliminar definitivamente "+state.sales.length+" ventas, todos los cortes, gastos, cancelaciones y movimientos históricos? Se conservarán las existencias y precios. Guarda antes un respaldo y cierra otras pestañas. Esta acción no es reversible sin respaldo."))return;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(cleanHistoryState(state)));
+  location.reload();
+ }catch(e){err.textContent="No se pudo reiniciar el historial. Comprueba el almacenamiento.";}
+ finally{button.disabled=false;}
 });
 document.getElementById("historyDate").addEventListener("change",renderHistory);
 function latestTodaySale(){return todaySales().at(-1);}
