@@ -149,7 +149,7 @@ dialog form { display:grid; gap:15px; }
 .history-sale-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.history-sale-controls button{margin:0;min-height:40px;padding:8px 6px;font-size:12px}.history-sale-controls .history-cancel{color:var(--danger);border-color:var(--danger)}.history-locked{display:block;color:var(--muted);font-size:11px;margin-top:8px}
 
 .change-big{display:block;font-size:clamp(24px,6vw,34px);font-weight:800;color:var(--accent);margin:12px 0}.smart-change{padding:10px;border:1px solid var(--accent-dark);border-radius:10px;margin:8px 0}.smart-change button{margin-top:6px}.day-records{margin-top:12px}.day-records summary{cursor:pointer;font-weight:700;color:var(--accent);padding:8px 0}.pending-card{padding:12px 0;border-bottom:1px solid var(--border)}.pending-card p{font-size:13px;color:var(--muted);margin:5px 0}.pending-actions{display:flex;flex-wrap:wrap;gap:6px}.pending-actions button{flex:1;min-width:90px}.draft-note{color:var(--accent);font-size:13px}.stock-extra{margin-top:12px}.history-payment{font-size:12px;color:var(--muted);margin:6px 0}
-</style>
+.pending-switch{margin:8px 0 12px}.pending-switch button{flex:1}.pending-switch button.active{border-color:var(--accent);color:var(--accent)}.pending-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pending-product{min-width:0;padding:10px 4px;text-align:center;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}.pending-product strong{font-size:13px;line-height:1.2}.pending-product span{font-size:12px}.pending-product small{font-size:10px}.pending-unit{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;border-bottom:1px solid var(--border)}.pending-unit input{width:20px;min-width:20px;height:20px;flex:none}.pending-unit-info{flex:1;min-width:0;cursor:pointer}.pending-unit-info small{display:block;color:var(--muted);font-size:11px}.pending-unit-actions{display:flex;gap:4px;flex:none}.pending-unit-actions button{padding:6px;font-size:11px}.pending-selection{padding-top:10px;display:grid;gap:8px}.delivered-line{border-left:3px solid #75b995;padding-left:8px;background:#75b99512}.delivered-line .delivered-label{display:block;color:#75b995;font-weight:700}.pending-subheading{font-size:13px;font-weight:bold;color:#75b995;margin:8px 0}.pending-list-group{margin-top:10px}.pending-list-group h4{margin:6px 0;font-size:13px;color:var(--accent)}@media(max-width:360px){.pending-products{grid-template-columns:repeat(2,minmax(0,1fr))}.pending-unit{flex-wrap:wrap}.pending-unit-actions{margin-left:28px}}</style>
 </head>
 <body>
   <div class="app-shell">
@@ -194,7 +194,7 @@ dialog form { display:grid; gap:15px; }
           </div>
         </div>
 
-        <details class="panel cash-form-panel day-records" id="pendingPanel"><summary>Bebidas pendientes de cobro <span id="pendingBadge"></span></summary><p class="restore-note">Registra cada bebida al entregarla. Después recupera el pedido para cobrarlo junto con la comida, sin descontar otra vez.</p><label>Mesa / cliente / pedido<input id="pendingName" maxlength="40" placeholder="Ej. Mesa 1"></label><label>Producto<select id="pendingProduct"></select></label><div class="stock-fields"><label>Cantidad<input id="pendingQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>Precio<select id="pendingPriceMode"><option value="cliente">Cliente</option><option value="locatario">Locatario</option></select></label></div><button type="button" class="secondary-button" id="pendingAdd">Registrar entrega</button><div id="pendingList"></div></details>
+        <details class="panel cash-form-panel day-records" id="pendingPanel"><summary>Bebidas pendientes de cobro <span id="pendingBadge"></span></summary><p class="restore-note">Cada toque registra una pieza entregada. Al cobrar, selecciona solo las bebidas de ese cliente.</p><div class="mode-switch pending-switch"><button type="button" id="pendingClient" class="secondary-button active" aria-pressed="true">Cliente</button><button type="button" id="pendingLocal" class="secondary-button" aria-pressed="false">Locatario</button></div><label id="pendingNameRow" class="hidden">Nombre del locatario<input id="pendingName" maxlength="40" placeholder="Nombre"></label><div id="pendingProducts" class="pending-products"></div><p id="pendingFeedback" class="draft-note" aria-live="polite"></p><h3>Piezas por cobrar</h3><p class="restore-note">Marca una pieza por cada bebida que corresponda a la cuenta. Comprueba el pedido con el cliente.</p><div id="pendingList"></div><div id="pendingSelection" class="pending-selection hidden"><strong id="pendingSelectedTotal"></strong><button type="button" class="primary-button" id="pendingCheckoutSelected">Cargar bebidas y agregar comida</button><button type="button" class="secondary-button" id="pendingClearSelection">Quitar selección</button></div></details>
         <div id="individualPanel" class="panel">
           <div class="field-row">
             <label for="saleType">Tipo de barbacoa</label>
@@ -330,7 +330,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0.2 · Reinicio con PIN</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.3 · Bebidas por pieza</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -406,6 +406,7 @@ const defaultDrinkPrices = Object.fromEntries(drinkProducts.map(product => [prod
 
 let state = loadState();
 const drafts=new Map();
+const pendingSelected=new Set();let pendingMode="cliente";
 let cart = [];
 let quickCart = [];
 let activeCustomTarget = cart;
@@ -565,7 +566,7 @@ function calculateCartTotal(target) {
 function groupedCart(target){
  const groups=new Map();
  for(const item of target){
-  const key=item.kind==="individual-taco"?JSON.stringify(["taco",item.type]):JSON.stringify([item.name,item.price,Boolean(item.thirdParty),item.productId||null,item.category||null,item.kind||null,item.type||null,item.pendingOrderId||null]);
+  const key=item.kind==="individual-taco"?JSON.stringify(["taco",item.type]):JSON.stringify([item.name,item.price,Boolean(item.thirdParty),item.productId||null,item.category||null,item.kind||null,item.type||null,item.pendingOrderId?"delivered":null]);
   if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
  }
  return [...groups.values()];
@@ -574,21 +575,23 @@ function renderCart(target) {
  const isQuick=target===quickCart,list=document.getElementById(isQuick?"quickItems":"cartItems"),totalNode=document.getElementById(isQuick?"quickTotal":"cartTotal");
  list.innerHTML="";
  if(!target.length)list.innerHTML='<p class="empty-state">Todavía no agregas productos.</p>';
- for(const group of groupedCart(target)){
+ let hadDelivered=false,hadNew=false;
+ for(const group of groupedCart(target).sort((a,b)=>Number(Boolean(b[0].pendingOrderId))-Number(Boolean(a[0].pendingOrderId)))){
   const item=group[0],qty=group.length,taco=item.kind==="individual-taco";
-  const line=document.createElement("div");line.className="cart-line";
+  if(item.pendingOrderId&&!hadDelivered){const h=document.createElement("p");h.className="pending-subheading";h.textContent="BEBIDAS ENTREGADAS · YA INCLUIDAS";list.append(h);hadDelivered=true;}else if(!item.pendingOrderId&&hadDelivered&&!hadNew){const h=document.createElement("p");h.className="pending-subheading";h.textContent="PRODUCTOS AGREGADOS AHORA";list.append(h);hadNew=true;}
+  const line=document.createElement("div");line.className="cart-line"+(item.pendingOrderId?" delivered-line":"");
   const description=document.createElement("div");
   description.innerHTML=`<strong>${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
   const controls=document.createElement("div");controls.className="cart-qty";
   const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
   minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
   minus.setAttribute("aria-label","Quitar una unidad de "+item.name);plus.setAttribute("aria-label","Agregar una unidad de "+item.name);
-  if(item.pendingOrderId){minus.disabled=true;plus.disabled=true;description.innerHTML+="<small>Entregada · ya descontada</small>";}
+  if(item.pendingOrderId){minus.disabled=true;plus.disabled=true;description.innerHTML+="<small class=\"delivered-label\">Ya incluida en el total · no volver a agregar</small>";}
   minus.onclick=()=>{const idx=target.findIndex(x=>x.id===group[group.length-1].id);if(idx>=0)target.splice(idx,1);renderCart(target);};
   plus.onclick=()=>{target.push({...item,id:newId()});renderCart(target);};
   controls.append(minus,count,plus);line.append(description,controls);list.append(line);
  }
- const note=document.getElementById(isQuick?"quickDraftNote":"cartDraftNote"),draft=drafts.get(target);note.classList.toggle("hidden",!draft);note.textContent=draft?.kind==="edit"?"Corrigiendo venta de "+money(draft.original.total)+" · se conserva hasta confirmar":draft?.kind==="pending"?"Pedido "+draft.label+" · bebidas entregadas bloqueadas; añade la comida":"";
+ const note=document.getElementById(isQuick?"quickDraftNote":"cartDraftNote"),draft=drafts.get(target);note.classList.toggle("hidden",!draft);note.textContent=draft?.kind==="edit"?"Corrigiendo venta de "+money(draft.original.total)+" · se conserva hasta confirmar":draft?.kind==="pending"?target.filter(i=>i.pendingOrderId).length+" bebidas entregadas · "+money(target.filter(i=>i.pendingOrderId).reduce((n,i)=>n+i.price,0))+" ya incluido. Agrega solo la comida y cualquier bebida nueva.":"";
  totalNode.textContent=money(calculateCartTotal(target));updatePayment(target);refreshFloatingAccount();
 }
 function newId(){return globalThis.crypto?.randomUUID?.()||"test-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
@@ -652,19 +655,19 @@ function saveCurrentSale(target,mode){
  if(!day.opened&&!confirm("La caja aún no está abierta. ¿Registrar esta venta de todos modos?"))return;
  const [receivedInput]=paymentNodes(target),received=Number(receivedInput.value),total=cents(calculateCartTotal(target));
  if(!receivedInput.value||!Number.isFinite(received)||received<total)return alert("Efectivo insuficiente");
- const draft=drafts.get(target),original=draft?.kind==="edit"?state.sales.find(x=>x.id===draft.original.id):null,pending=draft?.kind==="pending"?state.pendingOrders.find(x=>x.id===draft.id):null;
+ const draft=drafts.get(target),original=draft?.kind==="edit"?state.sales.find(x=>x.id===draft.original.id):null,pending=draft?.kind==="pending"?combinePending(draft.ids||[draft.id]):null;
  if(draft?.kind==="edit"&&(!original||original.date!==todayKey()))return alert("La venta original ya no está disponible. Vacía la cuenta para salir de la corrección.");
- if(draft?.kind==="pending"&&(!pending||pending.items.length!==target.filter(x=>x.pendingOrderId===pending.id).length))return alert("El pedido pendiente cambió. Vacía la cuenta y vuelve a cargarlo.");
+ if(draft?.kind==="pending"&&(!pending||pending.orders.some(o=>o.items.length!==target.filter(x=>x.pendingOrderId===o.id).length)||pending.items.length!==target.filter(x=>x.pendingOrderId).length))return alert("El pedido pendiente cambió. Vacía la cuenta y vuelve a cargarlo.");
  const items=target.map(({name,price,thirdParty,productId,category,kind,type,orderPrice})=>({name,price,thirdParty:Boolean(thirdParty),productId:productId||null,category:category||null,...(kind?{kind,type,orderPrice}:{})}));
  const thirdPartyTotal=cents(items.reduce((n,i)=>n+(i.thirdParty?i.price:0),0)),plan=saleInventoryPlan(items,original,pending);
  if(plan.short.length&&!confirm("Inventario insuficiente: "+plan.short.join(", ")+". ¿Registrar y revisar el inventario?"))return;
  if(original){const recounted=Object.keys(plan.delta).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>original.timestamp&&/conteo/i.test(m.label)));if(recounted&&!confirm("Hay un conteo posterior. Verifica el inventario físico después de corregir. ¿Continuar?"))return;if(!confirm("Sustituir la venta original de "+money(original.total)+" por "+money(total)+"? Comprueba el efectivo entregado o devuelto físicamente."))return;}
- const sale={id:newId(),date:todayKey(),timestamp:new Date().toISOString(),mode,received:cents(received),change:cents(received-total),items,total,thirdPartyTotal,businessTotal:cents(total-thirdPartyTotal),stockDeductions:plan.deductions,...(original?{correctsSaleId:original.id}:{}),...(pending?{pendingOrderId:pending.id,pendingLabel:pending.label}:{})};
+ const sale={id:newId(),date:todayKey(),timestamp:new Date().toISOString(),mode,received:cents(received),change:cents(received-total),items,total,thirdPartyTotal,businessTotal:cents(total-thirdPartyTotal),stockDeductions:plan.deductions,...(original?{correctsSaleId:original.id}:{}),...(pending?{pendingOrderIds:pending.orders.map(o=>o.id),pendingLabel:pending.label}:{})};
  const before=JSON.stringify(state);
  try{
   for(const [id,n] of Object.entries(plan.delta))if(state.inventory[id]){state.inventory[id].fridge-=n;logStock(id,original?"Corrección de venta":"Venta",0,-n);}
   if(original){state.cancelledSales.push({...original,cancelledAt:new Date().toISOString(),cancelReason:draft.reason,replacedBy:sale.id});state.sales=state.sales.filter(x=>x.id!==original.id);}
-  if(pending)state.pendingOrders=state.pendingOrders.filter(x=>x.id!==pending.id);
+  if(pending){const ids=new Set(pending.orders.map(o=>o.id));state.pendingOrders=state.pendingOrders.filter(x=>!ids.has(x.id));}
   state.sales.push(sale);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
  }catch(e){state=JSON.parse(before);return alert("No se pudo guardar. No se modificó la venta original.");}
  drafts.delete(target);target.length=0;receivedInput.value="";renderCart(target);persist();alert("Venta registrada: "+money(total));document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
@@ -944,7 +947,7 @@ function switchMode(mode) {
 
 function clearDraft(target){
  if(drafts.has(target)&&!confirm("¿Abandonar esta cuenta? La venta original o el pedido pendiente seguirán guardados."))return;
- drafts.delete(target);target.length=0;paymentNodes(target)[0].value="";renderCart(target);
+ drafts.delete(target);target.length=0;paymentNodes(target)[0].value="";renderCart(target);renderPending();
 }
 function renderDayMovements(date){
  const panel=document.getElementById("historyDayMovements"),day=state.cashDays[date]||{movements:[]};panel.classList.toggle("hidden",!date||date==="all");
@@ -954,36 +957,61 @@ function renderDayMovements(date){
  panel.innerHTML="<h3>Movimientos de "+escapeHtml(date)+"</h3>"+(day.movements||[]).map(m=>'<div class="stat-line"><span>'+escapeHtml(m.description)+'<small style="display:block">'+escapeHtml(labels[m.type]||m.type)+' · '+(m.source==="cash"?"Caja":"Externo")+'</small></span><strong>'+money(m.amount)+'</strong></div>').join("")+(!day.movements.length?'<p class="empty-state">Sin movimientos de caja.</p>':'')+'<details class="day-records"><summary>Inventario del día ('+log.length+' movimientos)</summary>'+log.map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+'</small></span><span>B '+m.warehouse+' / R '+m.fridge+'</span></div>').join("")+'</details>';
 }
 function availablePendingPrice(p,mode){const base=state.drinkPrices[p.id];if(base==null||base===""||!Number.isFinite(Number(base))||Number(base)<=0)return null;if(mode==="locatario")return localEligible(p)?(p.id.endsWith("500")?20:25):null;return Number(base);}
-function renderPending(){
- const select=document.getElementById("pendingProduct"),list=document.getElementById("pendingList");if(!select||!list)return;
- document.getElementById("pendingBadge").textContent="("+state.pendingOrders.length+" pedidos)";
- const mode=document.getElementById("pendingPriceMode").value,old=select.value;
- select.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,mode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+' · '+money(availablePendingPrice(p,mode))+'</option>').join("");
- if([...select.options].some(o=>o.value===old))select.value=old;
- list.innerHTML=state.pendingOrders.map(p=>'<div class="pending-card"><strong>'+escapeHtml(p.label)+' · '+money(p.items.reduce((n,i)=>n+i.price,0))+'</strong><p>'+escapeHtml(p.items.map(i=>i.name).join(", "))+'</p><div class="pending-actions"><button type="button" class="secondary-button" data-pending-checkout="'+escapeHtml(p.id)+'">Cobrar pedido</button><button type="button" class="secondary-button" data-pending-return="'+escapeHtml(p.id)+'">Devuelto sin abrir</button><button type="button" class="secondary-button" data-pending-free="'+escapeHtml(p.id)+'">Salida sin cobro</button></div></div>').join("")||'<p class="empty-state">No hay bebidas pendientes.</p>';
+function combinePending(ids){
+ if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return null;
+ const orders=ids.map(id=>state.pendingOrders.find(o=>o.id===id));if(orders.some(o=>!o))return null;
+ const deductions={},items=[];for(const o of orders){items.push(...o.items);for(const [id,n] of Object.entries(o.deductions||{}))deductions[id]=(deductions[id]||0)+n;}
+ return {orders,items,deductions,label:orders.map(o=>o.label).filter((v,i,a)=>a.indexOf(v)===i).join(", ")};
 }
-function pendingAdd(){
+function pendingLocked(id){return [...drafts.values()].some(d=>d.kind==="pending"&&(d.ids||[d.id]).includes(id));}
+function pendingShortName(p){return p.name.replace("Coca-Cola de vidrio","Coca vidrio").replace("Coca-Cola","Coca").replace("Agua de jamaica","Jamaica").replace("Vaso de hielo","Hielo").replace(" (ocasional)","").replace(" · "," "); }
+function renderPendingSelection(){
+ for(const id of [...pendingSelected])if(!state.pendingOrders.some(o=>o.id===id)||pendingLocked(id))pendingSelected.delete(id);
+ const selected=combinePending([...pendingSelected]);const panel=document.getElementById("pendingSelection");panel.classList.toggle("hidden",!selected);
+ document.getElementById("pendingSelectedTotal").textContent=selected?selected.items.length+" piezas · "+money(selected.items.reduce((n,i)=>n+i.price,0)):"";
+}
+function renderPending(){
+ const list=document.getElementById("pendingList"),products=document.getElementById("pendingProducts");if(!list||!products)return;
+ const n=state.pendingOrders.reduce((sum,o)=>sum+o.items.length,0);
+ document.getElementById("pendingBadge").textContent="("+n+" piezas)";
+ document.getElementById("pendingNameRow").classList.toggle("hidden",pendingMode!=="locatario");
+ for(const [id,mode] of [["pendingClient","cliente"],["pendingLocal","locatario"]]){const button=document.getElementById(id);button.classList.toggle("active",mode===pendingMode);button.setAttribute("aria-pressed",String(mode===pendingMode));}
+ products.innerHTML=drinkProducts.filter(p=>availablePendingPrice(p,pendingMode)!=null&&(p.thirdParty||state.inventory[p.id]?.fridge>0)).map(p=>'<button type="button" class="product-button pending-product" data-deliver="'+p.id+'"><strong>'+escapeHtml(pendingShortName(p))+'</strong><span>'+money(availablePendingPrice(p,pendingMode))+'</span><small>'+(p.thirdParty?"Tercero":"Refri: "+state.inventory[p.id].fridge)+'</small></button>').join("")||'<p class="empty-state">No hay bebidas disponibles para entregar. Revisa precios e inventario.</p>';
+ const groups=new Map();for(const o of state.pendingOrders){const key=o.customerType==="cliente"?"Clientes · sin nombre":o.customerType==="locatario"?"Locatario · "+o.label:"Pedido anterior · "+o.label;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}
+ list.innerHTML=[...groups].map(([label,orders])=>'<div class="pending-list-group"><h4>'+escapeHtml(label)+'</h4>'+orders.map(o=>{const locked=pendingLocked(o.id),id=escapeHtml(o.id),name=o.items.length===1?pendingShortName(o.items[0]):o.items.map(i=>pendingShortName(i)).join(", ");return '<div class="pending-unit"><input type="checkbox" id="pu-'+id+'" data-select-pending="'+id+'" '+(pendingSelected.has(o.id)&&!locked?"checked ":"")+(locked?"disabled":"")+'><label class="pending-unit-info" for="pu-'+id+'"><strong>'+escapeHtml(name)+'</strong><small>'+money(o.items.reduce((n,i)=>n+i.price,0))+' · '+(locked?"En cuenta de cobro":o.items.length>1?o.items.length+" piezas (pedido anterior)":o.createdAt?new Date(o.createdAt).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):"1 pieza")+'</small></label><div class="pending-unit-actions"><button type="button" class="secondary-button" data-pending-return="'+id+'" '+(locked?"disabled":"")+'>Regresó</button><button type="button" class="secondary-button" data-pending-free="'+id+'" '+(locked?"disabled":"")+'>Sin cobro</button></div></div>';}).join("")+'</div>').join("")||'<p class="empty-state">No hay bebidas pendientes.</p>';
+ renderPendingSelection();
+}
+function pendingAdd(id){
  if(getTodayCashDay().closed)return alert("Reabre la caja antes de registrar entregas.");
- const label=document.getElementById("pendingName").value.trim(),id=document.getElementById("pendingProduct").value,qty=Number(document.getElementById("pendingQty").value),mode=document.getElementById("pendingPriceMode").value,p=drinkProducts.find(x=>x.id===id);
- if(!label||!p||!Number.isSafeInteger(qty)||qty<1||qty>500)return alert("Completa pedido, bebida y cantidad.");
- const price=availablePendingPrice(p,mode),stock=state.inventory[id];if(price==null)return alert("Producto sin precio.");if(!p.thirdParty&&(!stock||stock.fridge<qty))return alert("No hay suficientes piezas en refrigerador.");
- let order=state.pendingOrders.find(o=>o.label.toLowerCase()===label.toLowerCase());if(order&&[...drafts.values()].some(d=>d.kind==="pending"&&d.id===order.id))return alert("Termina o abandona el cobro de ese pedido antes de agregar otra entrega.");
- if(!order){order={id:newId(),label,date:todayKey(),createdAt:new Date().toISOString(),items:[],deductions:{}};state.pendingOrders.push(order);}
- for(let n=0;n<qty;n++)order.items.push({name:p.name+(mode==="locatario"?" · Locatario":""),price,thirdParty:Boolean(p.thirdParty),category:"drink",productId:id});
- if(!p.thirdParty){stock.fridge-=qty;order.deductions[id]=(order.deductions[id]||0)+qty;logStock(id,"Entrega pendiente · "+label,0,-qty);}
- persist();document.getElementById("pendingQty").value="1";
+ const mode=pendingMode,label=mode==="locatario"?document.getElementById("pendingName").value.trim():"Cliente",p=drinkProducts.find(x=>x.id===id);
+ if(!p)return;if(!label){document.getElementById("pendingName").focus();return alert("Escribe el nombre del locatario.");}
+ const price=availablePendingPrice(p,mode),stock=state.inventory[id];if(price==null)return alert("Producto sin precio.");if(!p.thirdParty&&(!stock||stock.fridge<1))return alert("No hay piezas disponibles en refrigerador.");
+ const order={id:newId(),label,customerType:mode,date:todayKey(),createdAt:new Date().toISOString(),items:[{name:p.name+(mode==="locatario"?" · Locatario":""),price,thirdParty:Boolean(p.thirdParty),category:"drink",productId:id}],deductions:p.thirdParty?{}:{[id]:1}};
+ state.pendingOrders.push(order);
+ if(!p.thirdParty){stock.fridge--;logStock(id,"Entrega pendiente · "+label,0,-1);}
+ persist();document.getElementById("pendingFeedback").textContent="✓ Entregada: "+pendingShortName(p)+" · "+label;
+}
+function checkoutPending(){
+ if(getTodayCashDay().closed)return alert("Reabre la caja.");
+ if(quickCart.length||drafts.has(quickCart))return alert("Termina o vacía la cuenta rápida actual primero.");
+ const combined=combinePending([...pendingSelected]);if(!combined||combined.orders.some(o=>pendingLocked(o.id)))return alert("Selecciona bebidas disponibles.");
+ const names=new Set(combined.orders.map(o=>o.customerType==="cliente"?"Cliente":o.label.toLowerCase()));
+ if(names.size>1&&!confirm("Seleccionaste bebidas de distintos nombres o tipos. ¿Pertenecen a la misma cuenta?"))return;
+ drafts.set(quickCart,{kind:"pending",ids:combined.orders.map(o=>o.id),label:combined.label});
+ for(const o of combined.orders)quickCart.push(...o.items.map(i=>({...i,id:newId(),pendingOrderId:o.id})));
+ pendingSelected.clear();switchMode("quick");renderCart(quickCart);renderPending();document.getElementById("pendingPanel").open=false;document.getElementById("quickSurtidoGrid").scrollIntoView({block:"start"});
 }
 function pendingAction(event){
- const b=event.target.closest("[data-pending-checkout],[data-pending-return],[data-pending-free]");if(!b)return;
+ const b=event.target.closest("[data-pending-return],[data-pending-free]");if(!b)return;
  if(getTodayCashDay().closed)return alert("Reabre la caja.");
- const id=b.dataset.pendingCheckout||b.dataset.pendingReturn||b.dataset.pendingFree,order=state.pendingOrders.find(o=>o.id===id);if(!order)return;
- if([...drafts.values()].some(d=>d.kind==="pending"&&d.id===id))return alert("El pedido está cargado en una cuenta. Termina o vacía esa cuenta primero.");
- if(b.dataset.pendingCheckout){if(quickCart.length||drafts.has(quickCart))return alert("Termina la cuenta rápida actual primero.");drafts.set(quickCart,{kind:"pending",id,label:order.label});quickCart.push(...order.items.map(i=>({...i,id:newId(),pendingOrderId:id})));switchMode("quick");renderCart(quickCart);document.getElementById("quickSurtidoGrid").scrollIntoView({block:"start"});return;}
+ const id=b.dataset.pendingReturn||b.dataset.pendingFree,order=state.pendingOrders.find(o=>o.id===id);if(!order)return;
+ if(pendingLocked(id))return alert("La bebida está en una cuenta. Termina o vacía esa cuenta primero.");
  const returned=Boolean(b.dataset.pendingReturn),reason=returned?"Devolución sin abrir":prompt("Motivo de salida sin cobro:","Cortesía / cliente no pagó");if(!reason?.trim())return;
- if(!confirm((returned?"¿Todas las bebidas regresaron físicamente sin abrir?":"¿Registrar todas estas bebidas como salida sin cobro, sin devolverlas al inventario?")+" "+order.label))return;
- if(returned&&Object.keys(order.deductions).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>(order.createdAt||order.date)&&/conteo/i.test(m.label)))&&!confirm("Hubo un conteo posterior al pedido. Comprueba si esas piezas ya están incluidas antes de devolverlas al inventario. ¿Continuar?"))return;
+ if(!confirm((returned?"¿Regresó físicamente sin abrir?":"¿Registrar salida sin cobro, sin regresar al inventario?")+" "+order.items.map(i=>i.name).join(", ")))return;
+ if(returned&&Object.keys(order.deductions).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>(order.createdAt||order.date)&&/conteo/i.test(m.label)))&&!confirm("Hubo un conteo posterior. Comprueba si la pieza ya está incluida antes de devolverla. ¿Continuar?"))return;
  for(const [id,qty] of Object.entries(order.deductions)){if(state.inventory[id]){if(returned)state.inventory[id].fridge+=qty;logStock(id,reason.trim().slice(0,100)+" · "+order.label,0,returned?qty:0);}}
- state.pendingOrders=state.pendingOrders.filter(o=>o.id!==order.id);persist();
+ if(!Object.keys(order.deductions).length)for(const i of order.items)logStock(i.productId,reason.trim().slice(0,100)+" · "+order.label,0,0);
+ pendingSelected.delete(order.id);state.pendingOrders=state.pendingOrders.filter(o=>o.id!==order.id);persist();
 }
 function caseOptions(){
  const map=stockCatalog().map(p=>({id:p.id,label:p.name,counts:{[p.id]:p.id==="agua1l"||p.id==="coca400"||(/600$/.test(p.id)&&p.id!=="coca600")?12:24}}));
@@ -1251,6 +1279,8 @@ document.querySelector("#reopenCashButton").addEventListener("click", () => {
 });
 
 document.querySelector("#closeCashButton").addEventListener("click", () => {
+  if(state.pendingOrders.length){const count=state.pendingOrders.reduce((n,o)=>n+o.items.length,0);alert("No se puede cerrar caja: quedan "+count+" bebidas pendientes. Cobra, devuelve o registra la salida sin cobro de cada pieza.");switchView("salesView");document.getElementById("pendingPanel").open=true;document.getElementById("pendingPanel").scrollIntoView({block:"start"});return;}
+  if(cart.length||quickCart.length||drafts.size)return alert("Termina o vacía las cuentas y correcciones pendientes antes de cerrar.");
   const countedRaw = document.querySelector("#cashCountedInput").value;
   if (countedRaw === "") return alert("Primero escribe cuánto efectivo contaste.");
   const counted = Number(countedRaw);
@@ -1276,7 +1306,13 @@ document.getElementById("stockSave").addEventListener("click",stockChange);
 document.getElementById("statsPeriod").addEventListener("change",renderStats);
 document.getElementById("restoreBackupButton").addEventListener("click",()=>document.getElementById("restoreBackupInput").click());
 document.getElementById("restoreBackupInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";restoreBackup(file);});
-document.getElementById("pendingPriceMode").addEventListener("change",renderPending);document.getElementById("pendingAdd").onclick=pendingAdd;document.getElementById("pendingList").addEventListener("click",pendingAction);
+document.getElementById("pendingClient").onclick=()=>{pendingMode="cliente";renderPending();};
+document.getElementById("pendingLocal").onclick=()=>{pendingMode="locatario";renderPending();document.getElementById("pendingName").focus();};
+document.getElementById("pendingProducts").addEventListener("click",e=>{const b=e.target.closest("[data-deliver]");if(b)pendingAdd(b.dataset.deliver);});
+document.getElementById("pendingList").addEventListener("click",pendingAction);
+document.getElementById("pendingList").addEventListener("change",e=>{const b=e.target.closest("[data-select-pending]");if(!b)return;if(b.checked)pendingSelected.add(b.dataset.selectPending);else pendingSelected.delete(b.dataset.selectPending);renderPendingSelection();});
+document.getElementById("pendingCheckoutSelected").onclick=checkoutPending;
+document.getElementById("pendingClearSelection").onclick=()=>{pendingSelected.clear();renderPending();};
 document.getElementById("caseProduct").innerHTML=caseOptions().map(o=>'<option value="'+o.id+'">'+escapeHtml(o.label)+'</option>').join("");document.getElementById("caseProduct").onchange=previewCase;document.getElementById("caseQty").oninput=previewCase;document.getElementById("caseSave").onclick=saveCase;previewCase();
 document.getElementById("freeProduct").innerHTML=stockCatalog().map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");document.getElementById("freeSave").onclick=freeStock;
 document.getElementById("cashClosingsList").addEventListener("click",e=>{const b=e.target.closest("[data-open-day]");if(!b)return;switchView("historyView");document.getElementById("historyDate").value=b.dataset.openDay;renderHistory();document.getElementById("historyView").scrollIntoView({block:"start"});});
