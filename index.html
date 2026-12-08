@@ -329,7 +329,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0 · Inventario y jornadas</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.1 · Tortillas y venta ágil</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -349,19 +349,15 @@ dialog form { display:grid; gap:15px; }
   </dialog>
 
   <dialog id="tortillaDialog">
-    <form method="dialog" id="tortillaForm">
-      <div class="dialog-heading">
+    <div class="dialog-heading">
         <h2>Tortillas de mano</h2>
         <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">✕</button>
       </div>
-      <label>Descripción
-        <input id="tortillaDescription" required placeholder="Ej. 1 paquete de tortillas">
-      </label>
-      <label>Precio ($)
-        <input id="tortillaPrice" required type="number" min="0.01" step="0.01" inputmode="decimal">
-      </label>
-      <button class="primary-button" type="submit">Agregar a la cuenta</button>
-    </form>
+      <div class="product-grid">
+        <button class="product-button" id="tortillaOrder" type="button"><strong>Orden de tortillas (3)</strong><span>$10.00</span><small>Agregar una orden</small></button>
+        <button class="product-button" id="tortillaSingle" type="button"><strong>Tortilla suelta</strong><span>$4.00</span><small>Agregar una pieza</small></button>
+      </div>
+      <p class="restore-note">Ajusta las cantidades con + y − en la cuenta.</p>
   </dialog>
 
   <script>
@@ -1103,15 +1099,8 @@ document.querySelector("#customForm").addEventListener("submit", event => {
 const tortillaDialog = document.querySelector("#tortillaDialog");
 document.querySelector("#tortillaButton").addEventListener("click", () => { activeTortillaTarget = cart; tortillaDialog.showModal(); });
 document.querySelector("#quickTortillaButton").addEventListener("click", () => { activeTortillaTarget = quickCart; tortillaDialog.showModal(); });
-document.querySelector("#tortillaForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const description = document.querySelector("#tortillaDescription").value.trim();
-  const price = Number(document.querySelector("#tortillaPrice").value);
-  if (!description || !Number.isFinite(price) || price <= 0) return;
-  addToCart(activeTortillaTarget, description, price);
-  tortillaDialog.close();
-  event.target.reset();
-});
+document.getElementById("tortillaOrder").addEventListener("click",()=>{addToCart(activeTortillaTarget,"Orden de tortillas (3)",10,{category:"tortilla",productId:"tortillaOrder"});tortillaDialog.close();});
+document.getElementById("tortillaSingle").addEventListener("click",()=>{addToCart(activeTortillaTarget,"Tortilla suelta",4,{category:"tortilla",productId:"tortillaSingle"});tortillaDialog.close();});
 
 document.querySelector("#savePricesButton").addEventListener("click", () => {
   if ([...document.querySelectorAll("#priceSettings input")].some(i=>i.value!=="" && (!Number.isFinite(Number(i.value))||Number(i.value)<0))) return alert("Revisa los precios");
