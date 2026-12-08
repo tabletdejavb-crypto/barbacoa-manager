@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#15171c">
   <title>Barbacoa Manager</title>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
 * { box-sizing: border-box; }
 :root {
@@ -142,6 +143,10 @@ dialog form { display:grid; gap:15px; }
 
 .tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs .tab{flex:1 1 28%;min-width:0}.stock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.stock-row small{display:block;color:var(--muted)}.stock-low{color:var(--danger)}.stock-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stock-log{max-height:320px;overflow:auto}.stat-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}.restore-note{font-size:13px;color:var(--muted)}
 .drink-fold{margin:16px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}.drink-fold summary{padding:15px 12px;cursor:pointer;font-weight:700;list-style-position:inside;color:var(--text)}.drink-fold summary span{float:right;font-size:11px;color:var(--muted);font-weight:500}.drink-fold[open] summary span{font-size:0}.drink-fold[open] summary span::after{content:"Ocultar";font-size:11px}.drink-fold-body{padding:0 10px 12px}.floating-account{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,760px);display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;box-shadow:0 -5px 22px #0006}.floating-copy{flex:1;min-width:0}.floating-copy strong{display:block;color:var(--accent);font-size:23px;line-height:1.15}.floating-copy small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11px}.floating-account .primary-button{width:auto;flex-shrink:0;margin:0;padding:12px 14px;white-space:nowrap}body.has-floating-account .app-shell{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))}.cart{scroll-margin-top:16px}.reset-panel{margin-top:22px}.reset-panel button{border:1px solid var(--danger);color:var(--danger)}.reset-panel p{color:var(--muted);font-size:13px}
+
+.cart-qty{display:flex;align-items:center;gap:7px;flex-shrink:0}.cart-qty button{min-width:37px;min-height:37px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:20px;font-weight:700}.cart-qty output{min-width:21px;text-align:center;font-weight:700}.cart-line .group-subtotal{font-size:13px;color:var(--accent);margin-top:5px}.cart-line{padding:7px 0;border-bottom:1px solid var(--border)}.recent-sale{margin-bottom:14px}.recent-sale small,.share-cut small{display:block;color:var(--muted);font-size:11px;margin-top:8px}.recent-actions,.share-cut{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.share-cut small{grid-column:1/-1}.lab-notice{font-size:12px}.cancelled-entry{opacity:.8;border-left:3px solid var(--danger);padding-left:8px}.floating-account{transition:opacity .13s}.floating-account.in-account{opacity:0;pointer-events:none;visibility:hidden}.cancelled-title{margin:16px 0 8px;color:var(--muted)}
+
+.history-sale-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.history-sale-controls button{margin:0;min-height:40px;padding:8px 6px;font-size:12px}.history-sale-controls .history-cancel{color:var(--danger);border-color:var(--danger)}.history-locked{display:block;color:var(--muted);font-size:11px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -175,7 +180,7 @@ dialog form { display:grid; gap:15px; }
         <button class="tab" data-view="settingsView">Precios</button><button class="tab" data-view="inventoryView">Inventario</button><button class="tab" data-view="statsView">Estadísticas</button>
       </nav>
 
-      <section id="salesView" class="view active">
+      <section id="salesView" class="view active"><div id="recentSale" class="panel hidden recent-sale" aria-live="polite"><strong id="recentSaleText"></strong><div class="recent-actions"><button type="button" class="secondary-button" id="undoRecent">Deshacer cobro</button><button type="button" class="secondary-button" id="editRecent">Corregir cuenta</button></div><small>No devuelve efectivo físicamente. Verifica el dinero con el cliente.</small></div>
         <div class="section-heading">
           <div>
             <p class="eyebrow">PUNTO DE VENTA</p>
@@ -279,7 +284,7 @@ dialog form { display:grid; gap:15px; }
             <p class="notice">Si ya anotaste la entrega a mamá en Movimientos, deja este campo en cero para no duplicarla.</p><label>Entrega adicional a mamá ($)<input id="closingOwnerInput" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label><label>Modalidad de corte<select id="cashCountMode"><option value="partial">Simplificado · sin contar la cubeta de monedas</option><option value="complete">Completo · todo el efectivo</option></select></label><label>Efectivo que queda en caja y que sí contaste ($)<input id="cashCountedInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 7500"></label><div class="notice" id="cashClosingPreview"></div>
             <button class="primary-button" id="closeCashButton">Realizar corte</button>
             <button class="secondary-button hidden" id="reopenCashButton" type="button">Reabrir caja y continuar</button>
-            <div id="cashCloseResult" class="hidden"></div>
+            <div id="cashCloseResult" class="hidden"></div><div id="shareCutPanel" class="hidden share-cut"><button id="copyCut" class="secondary-button" type="button">Copiar reporte del corte</button><button id="whatsappCut" class="primary-button" type="button">Compartir por WhatsApp</button><small>Comparte solo con personas de confianza. El reporte no sustituye el respaldo JSON.</small></div>
           </div>
         </div>
         <div class="panel cash-form-panel">
@@ -296,7 +301,7 @@ dialog form { display:grid; gap:15px; }
             <h2>Historial de ventas</h2>
           </div>
         </div>
-        <div class="panel cash-form-panel"><label>Fecha de venta<select id="historyDate"><option value="today">Hoy</option><option value="all">Todas las fechas</option></select></label><p class="restore-note" id="historyInfo"></p></div><div id="historyList" class="panel">
+        <div class="panel cash-form-panel"><label>Fecha de venta<select id="historyDate"><option value="today">Hoy</option><option value="all">Todas las fechas</option></select></label><p class="restore-note" id="historyInfo"></p><p class="restore-note">Corrige o cancela cualquier cobro de hoy con la caja abierta. Los registros originales quedan en Cancelaciones. Para terminar una corrección, vuelve a registrar el cobro desde la cuenta.</p></div><div id="historyList" class="panel">
           <p class="empty-state">Aún no hay ventas registradas.</p>
         </div>
       </section>
@@ -321,7 +326,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v12.4 · Venta ágil</span></footer>
+    <footer>Barbacoa Manager <span>· v12.5.1 · Venta ágil y correcciones</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -419,12 +424,12 @@ function loadState() {
           if (mergedPrices[type][key] == null) mergedPrices[type][key] = defaultPrices[type][key];
         }
       }
-      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {}, inventory: saved.inventory || {}, stockLog: saved.stockLog || [] };
+      return { prices: mergedPrices, drinkPrices: { ...defaultDrinkPrices, ...(saved.drinkPrices || {}) }, localPrices: saved.localPrices || {}, sales: saved.sales, cashDays: saved.cashDays || {}, inventory: saved.inventory || {}, stockLog: saved.stockLog || [], cancelledSales: saved.cancelledSales || [] };
     }
   } catch (error) {
     console.warn("No se pudieron leer los datos guardados.", error);
   }
-  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {}, inventory: {}, stockLog: [] };
+  return { prices: structuredClone(defaultPrices), drinkPrices: { ...defaultDrinkPrices }, localPrices: {}, sales: [], cashDays: {}, inventory: {}, stockLog: [], cancelledSales: [] };
 }
 
 function persist() {
@@ -434,6 +439,7 @@ function persist() {
   renderCash();
   renderInventory();
   renderStats();
+  renderRecentSale();
 }
 
 function money(value) {
@@ -521,7 +527,7 @@ function typeLabel(type) {
 }
 
 function addToCart(target, name, price, metadata = {}) {
-  target.push({ id: crypto.randomUUID(), name, price, ...metadata });
+  target.push({ id: newId(), name, price, ...metadata });
   renderCart(target);
 }
 
@@ -550,53 +556,54 @@ function calculateCartTotal(target) {
   return total;
 }
 
-function renderCart(target) {
-  const isQuick = target === quickCart;
-  const list = document.getElementById(isQuick ? "quickItems" : "cartItems");
-  const totalNode = document.getElementById(isQuick ? "quickTotal" : "cartTotal");
-  const saveButton = document.getElementById(isQuick ? "saveQuickButton" : "saveSaleButton");
-  list.innerHTML = "";
-  if (!target.length) {
-    list.innerHTML = '<p class="empty-state">Todavía no agregas productos.</p>';
-  } else {
-    target.forEach(item => {
-      const line = document.createElement("div");
-      line.className = "cart-line";
-      const description = document.createElement("div");
-      const isTaco = item.kind === "individual-taco";
-      const tacoCount = isTaco ? target.filter(product => product.kind === "individual-taco" && product.type === item.type).length : 0;
-      const displayName = isTaco ? `${typeLabel(item.type)} · Taco individual (${tacoCount} en cuenta)` : item.name;
-      const displayPrice = isTaco
-        ? (Math.floor(tacoCount / 3) * item.orderPrice + (tacoCount % 3) * item.price)
-        : item.price;
-      description.innerHTML = `<strong>${escapeHtml(displayName)}</strong><small>${isTaco ? "Precio ajustado por paquetes de 3" : money(displayPrice)}</small>`;
-      const remove = document.createElement("button");
-      remove.className = "remove-item";
-      remove.textContent = "Quitar";
-      remove.addEventListener("click", () => {
-        const index = target.findIndex(product => product.id === item.id);
-        if (index >= 0) target.splice(index, 1);
-        renderCart(target);
-      });
-      line.append(description, remove);
-      list.appendChild(line);
-    });
-  }
-  totalNode.textContent = money(calculateCartTotal(target));
-  updatePayment(target);
-  refreshFloatingAccount();
+function groupedCart(target){
+ const groups=new Map();
+ for(const item of target){
+  const key=item.kind==="individual-taco"?JSON.stringify(["taco",item.type]):JSON.stringify([item.name,item.price,Boolean(item.thirdParty),item.productId||null,item.category||null,item.kind||null,item.type||null]);
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
+ }
+ return [...groups.values()];
 }
+function renderCart(target) {
+ const isQuick=target===quickCart,list=document.getElementById(isQuick?"quickItems":"cartItems"),totalNode=document.getElementById(isQuick?"quickTotal":"cartTotal");
+ list.innerHTML="";
+ if(!target.length)list.innerHTML='<p class="empty-state">Todavía no agregas productos.</p>';
+ for(const group of groupedCart(target)){
+  const item=group[0],qty=group.length,taco=item.kind==="individual-taco";
+  const line=document.createElement("div");line.className="cart-line";
+  const description=document.createElement("div");
+  description.innerHTML=`<strong>${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
+  const controls=document.createElement("div");controls.className="cart-qty";
+  const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
+  minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
+  minus.setAttribute("aria-label","Quitar una unidad de "+item.name);plus.setAttribute("aria-label","Agregar una unidad de "+item.name);
+  minus.onclick=()=>{const idx=target.findIndex(x=>x.id===group[group.length-1].id);if(idx>=0)target.splice(idx,1);renderCart(target);};
+  plus.onclick=()=>{target.push({...item,id:newId()});renderCart(target);};
+  controls.append(minus,count,plus);line.append(description,controls);list.append(line);
+ }
+ totalNode.textContent=money(calculateCartTotal(target));updatePayment(target);refreshFloatingAccount();
+}
+function newId(){return globalThis.crypto?.randomUUID?.()||"test-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
 
 function refreshFloatingAccount(){
  const bar=document.getElementById("floatingAccount");if(!bar)return;
  const active=document.getElementById("salesView").classList.contains("active");
  bar.classList.toggle("hidden",!active);document.body.classList.toggle("has-floating-account",active);
+ refreshAccountVisibility();
  const target=currentMode==="quick"?quickCart:cart,last=target[target.length-1];
  document.getElementById("floatingTotal").textContent=money(calculateCartTotal(target));
  document.getElementById("floatingCount").textContent="Cuenta actual · "+target.length+" "+(target.length===1?"partida":"partidas");
  document.getElementById("floatingLast").textContent=last?"Última partida: "+last.name:"Sin productos";
 }
 
+function refreshAccountVisibility(){
+ const bar=document.getElementById("floatingAccount"),account=document.getElementById(currentMode==="quick"?"quickAccount":"individualAccount");
+ if(!bar||!account)return;
+ const rect=account.getBoundingClientRect(),viewHeight=window.innerHeight;
+ const visible=rect.top<viewHeight*0.60&&rect.bottom>100&&document.getElementById("salesView").classList.contains("active");
+ bar.classList.toggle("in-account",visible);bar.setAttribute("aria-hidden",String(visible));document.getElementById("jumpAccount").tabIndex=visible?-1:0;
+}
+window.addEventListener("scroll",refreshAccountVisibility,{passive:true});window.addEventListener("resize",refreshAccountVisibility);
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
@@ -612,11 +619,11 @@ function saveCurrentSale(target, mode) {
   const [receivedInput]=paymentNodes(target); const received=Number(receivedInput.value);
   if (!receivedInput.value || !Number.isFinite(received) || received<calculateCartTotal(target)) return alert("Efectivo insuficiente");
   const sale = {
-    id: crypto.randomUUID(),
+    id: newId(),
     date: todayKey(),
     timestamp: new Date().toISOString(),
     mode, received, change: Math.round((received-calculateCartTotal(target))*100)/100,
-    items: target.map(({name, price, thirdParty, productId, category}) => ({name, price, thirdParty: Boolean(thirdParty), productId: productId || null, category: category || null})),
+    items: target.map(({name, price, thirdParty, productId, category, kind, type, orderPrice}) => ({name, price, thirdParty: Boolean(thirdParty), productId: productId || null, category: category || null, ...(kind ? {kind,type,orderPrice} : {})})),
     total: calculateCartTotal(target),
     thirdPartyTotal: target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0),
     businessTotal: calculateCartTotal(target) - target.reduce((sum, item) => sum + (item.thirdParty ? item.price : 0), 0)
@@ -630,19 +637,22 @@ function saveCurrentSale(target, mode) {
   receivedInput.value="";
   renderCart(target);
   persist();
+  renderRecentSale();
   alert(`Venta registrada: ${money(sale.total)}`);
+  document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
 }
 
 function renderHistory() {
   const container = document.getElementById("historyList");
   const filter=document.getElementById("historyDate"),previous=filter.value;
-  const dates=[...new Set(state.sales.map(s=>s.date))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+  const dates=[...new Set([...state.sales,...state.cancelledSales].map(s=>s.date))].filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
   filter.innerHTML='<option value="today">Hoy</option><option value="all">Todas las fechas</option>'+dates.filter(d=>d!==todayKey()).map(d=>'<option value="'+d+'">'+d+'</option>').join("");
   filter.value=[...filter.options].some(o=>o.value===previous)?previous:"today";
   const selected=filter.value==="today"?todayKey():filter.value;
   const sales=state.sales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
+  const cancelled=state.cancelledSales.filter(s=>selected==="all"||s.date===selected).slice().reverse();
   document.getElementById("historyInfo").textContent=sales.length+" operaciones · "+money(sales.reduce((n,s)=>n+s.total,0))+" cobrados en la selección.";
-  if (!sales.length) {
+  if (!sales.length && !cancelled.length) {
     container.innerHTML = '<p class="empty-state">Aún no hay ventas registradas.</p>';
     return;
   }
@@ -658,32 +668,57 @@ function renderHistory() {
     entry.innerHTML = `
       <div class="history-line">
         <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small></div>
-        <div class="history-actions"><strong>${money(sale.total)}</strong>${cajaCerrada ? "" : `<button class="remove-item" data-delete-sale="${sale.id}" type="button">Eliminar</button>`}</div>
-      </div>`;
+        <div class="history-actions"><strong>${money(sale.total)}</strong></div>
+      </div>
+      ${cajaCerrada ? '<small class="history-locked">Solo consulta · jornada anterior o caja cerrada</small>' : `<div class="history-sale-controls"><button class="secondary-button" data-edit-sale="${escapeHtml(sale.id)}" type="button">Corregir cuenta</button><button class="secondary-button history-cancel" data-delete-sale="${escapeHtml(sale.id)}" type="button">Cancelar venta</button></div>`}`;
     container.appendChild(entry);
   });
+  if(cancelled.length){const heading=document.createElement("h3");heading.className="cancelled-title";heading.textContent="Cancelaciones (no suman a ventas)";container.append(heading);}
+  for(const sale of cancelled){const row=document.createElement("div");row.className="history-entry cancelled-entry";row.innerHTML=`<strong>${escapeHtml(sale.date)} · ${money(sale.total)}</strong><small style="display:block">${escapeHtml(sale.cancelReason||"Corrección de registro")} · ${escapeHtml(sale.items.map(i=>i.name).join(", "))}</small>`;container.append(row);}
 }
 
 document.getElementById("jumpAccount").addEventListener("click",()=>document.getElementById(currentMode==="quick"?"quickAccount":"individualAccount").scrollIntoView({behavior:"smooth",block:"start"}));
 document.getElementById("resetRecordsButton").addEventListener("click",()=>{
  if(!confirm("¿Borrar TODAS las ventas, cortes, gastos e inventario de este dispositivo? Conserva los precios. Esta acción es irreversible sin un respaldo. Cierra otras pestañas de la aplicación antes de continuar."))return;
  if(prompt("Para confirmar escribe BORRAR")!=="BORRAR")return alert("Reinicio cancelado.");
- const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[]};
+ const clean={prices:state.prices,drinkPrices:state.drinkPrices,localPrices:state.localPrices||{},sales:[],cashDays:{},inventory:{},stockLog:[],cancelledSales:[]};
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));}catch(e){return alert("No se pudieron reiniciar los datos.");}
  location.reload();
 });
 document.getElementById("historyDate").addEventListener("change",renderHistory);
-document.querySelector("#historyList").addEventListener("click", event => {
-  const button = event.target.closest("[data-delete-sale]");
-  if (!button) return;
-  const sale = state.sales.find(item => item.id === button.dataset.deleteSale);
-  if (!sale) return;
-  if(sale.date!==todayKey()||state.cashDays[sale.date]?.closed)return alert("Solo se pueden eliminar ventas de hoy con la caja sin cerrar.");
-  if (!confirm(`¿Eliminar esta venta de ${money(sale.total)}? Esta acción no se puede deshacer.`)) return;
-  for(const [id,qty] of Object.entries(sale.stockDeductions||{})){if(state.inventory[id]){state.inventory[id].fridge+=qty;logStock(id,"Venta eliminada",0,qty);}}
-  state.sales = state.sales.filter(item => item.id !== sale.id);
-  persist();
-  renderCash();
+function latestTodaySale(){return todaySales().at(-1);}
+function renderRecentSale(){
+ const panel=document.getElementById("recentSale"),sale=latestTodaySale();if(!panel)return;
+ const available=!!sale&&!getTodayCashDay().closed;panel.classList.toggle("hidden",!available);
+ if(available)document.getElementById("recentSaleText").textContent="Último cobro: "+money(sale.total)+" · "+new Date(sale.timestamp).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+}
+function reverseSale(sale,edit=false){
+ if(!sale||!state.sales.some(x=>x.id===sale.id))return;
+ if(sale.date!==todayKey()||getTodayCashDay().closed)return alert("Solo puedes corregir ventas de hoy antes de cerrar caja.");
+ const target=(sale.mode==="quick"||sale.mode==="mixed")?quickCart:cart;
+ if(edit&&target.length)return alert("Termina o vacía la cuenta pendiente del mismo modo antes de corregir.");
+ if(edit&&!sale.items.every(i=>i.kind!=="individual-taco"||Number.isFinite(i.orderPrice)))return alert("Esta cuenta antigua no contiene los datos de descuento necesarios para reeditarla. Puedes cancelarla y registrarla de nuevo.");
+ const restored=edit?sale.items.map(i=>({...i,id:newId()})):[];
+ if(edit&&Math.abs(calculateCartTotal(restored)-sale.total)>0.005)return alert("No se puede reconstruir el precio original. Cancela y registra de nuevo.");
+ const action=edit?"Corregir y volver a cobrar":"Cancelar el cobro";
+ if(!confirm(action+" de "+money(sale.total)+"? El registro se restará de caja y se devolverán las piezas al inventario. Ajusta el efectivo físico si corresponde. Esta acción NO reembolsa dinero automáticamente."))return;
+ const reason=prompt("Motivo de la corrección (obligatorio):",edit?"Modificar pedido":"Cobro registrado por error");if(!reason?.trim())return;
+ // If an inventory count intervened after the sale, require a manual check to avoid adding pieces twice.
+ const recounted=Object.keys(sale.stockDeductions||{}).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>sale.timestamp&&/conteo/i.test(m.label)));
+ if(recounted&&!confirm("Hubo un conteo posterior a esta venta. Se revertirá el descuento original; comprueba las existencias físicas y ajusta si es necesario. ¿Continuar?"))return;
+ for(const [id,qty] of Object.entries(sale.stockDeductions||{})){if(state.inventory[id]){state.inventory[id].fridge+=qty;logStock(id,"Venta cancelada",0,qty);}}
+ state.cancelledSales.push({...sale,cancelledAt:new Date().toISOString(),cancelReason:reason.trim().slice(0,160)});
+ state.sales=state.sales.filter(x=>x.id!==sale.id);
+ if(edit){target.push(...restored);paymentNodes(target)[0].value="";switchView("salesView");switchMode(target===quickCart?"quick":"individual");renderCart(target);}
+ persist();if(edit)document.getElementById(target===quickCart?"quickAccount":"individualAccount").scrollIntoView({block:"start"});
+}
+document.getElementById("undoRecent").onclick=()=>reverseSale(latestTodaySale(),false);
+document.getElementById("editRecent").onclick=()=>reverseSale(latestTodaySale(),true);
+document.querySelector("#historyList").addEventListener("click",event=>{
+ const edit=event.target.closest("[data-edit-sale]"),cancel=event.target.closest("[data-delete-sale]");
+ if(!edit&&!cancel)return;
+ const id=edit?edit.dataset.editSale:cancel.dataset.deleteSale;
+ reverseSale(state.sales.find(x=>x.id===id),Boolean(edit));
 });
 
 function getTodayCashDay() {
@@ -755,6 +790,7 @@ function renderCash() {
   document.querySelector("#reopenCashButton").classList.toggle("hidden", !day.closed);
   const result = document.querySelector("#cashCloseResult");
   result.classList.toggle("hidden", !day.closed);
+  document.getElementById("shareCutPanel").classList.toggle("hidden",!day.closed);
   if (day.closed) {
     const difference=day.cutDifference??cents(Number(day.counted)-totals.expected),mode=day.countMode||"complete";
     document.querySelector("#cashCountMode").value=mode;
@@ -766,6 +802,15 @@ function renderCash() {
   else list.innerHTML = day.movements.slice().reverse().map(item => `<div class="history-entry"><div class="history-line"><div class="history-description"><strong>${escapeHtml(item.description)}</strong><small>${item.type === "sister" ? "Pago a Yoselin" : item.type === "thirdParty" ? "Liquidación a tercero" : item.type === "owner" ? "Retiro / entrega a mamá" : "Gasto"} · ${item.source === "cash" ? "Desde caja" : "Dinero externo"}</small></div><strong>${money(item.amount)}</strong></div><div class="movement-actions"><button class="secondary-button movement-action" data-edit-movement="${item.id}" ${day.closed ? "disabled" : ""}>Editar</button><button class="text-button movement-action" data-delete-movement="${item.id}" ${day.closed ? "disabled" : ""}>Eliminar</button></div></div>`).join("");
 }
 
+function makeCutReport(day=getTodayCashDay(),date=todayKey()){
+ if(!day.closed)return null;
+ const totals=cashTotals(day,date),expected=day.cutExpected??totals.expected,diff=day.cutDifference??cents(day.counted-expected),mode=day.countMode||"complete";
+ const thirdSales=state.sales.filter(x=>x.date===date).reduce((n,x)=>n+(x.thirdPartyTotal||0),0);
+ const externalExpenses=day.movements.filter(m=>m.type==="expense"&&m.source==="external").reduce((n,m)=>n+m.amount,0);
+ return ["BARBACOA MANAGER · REPORTE DE CORTE",date,"","Fondo inicial: "+money(day.opening),"Ventas propias: "+money(totals.ownSales),"Ventas de terceros: "+money(thirdSales),"Total cobrado: "+money(totals.sales),"Gastos desde caja: "+money(totals.expenses),"Gastos externos: "+money(externalExpenses),"Pagos a terceros desde caja: "+money(totals.thirdParty),"Ventas propias menos gastos desde caja: "+money(totals.ownSales-totals.expenses),"Entrega a mamá: "+money(totals.owner),"Efectivo esperado restante: "+money(expected),"Efectivo contado: "+money(day.counted),"Corte: "+(mode==="partial"?"Simplificado · monedas sin contar":"Completo"),cutLabel(mode,diff)+": "+cutDisplay(mode,diff),"","No equivale a utilidad neta. Reporte informativo, no respaldo de datos."].join("\n");
+}
+document.getElementById("copyCut").onclick=async()=>{const text=makeCutReport();if(!text)return;try{await navigator.clipboard.writeText(text);alert("Reporte copiado.");}catch(e){prompt("Copia este reporte:",text);}};
+document.getElementById("whatsappCut").onclick=()=>{const text=makeCutReport();if(!text)return;if(confirm("¿Abrir WhatsApp para elegir a quién enviar el reporte? Contiene información financiera."))window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");};
 function renderCashClosings() {
   const container = document.querySelector("#cashClosingsList");
   if (!container) return;
@@ -838,6 +883,7 @@ function switchMode(mode) {
   document.getElementById("quickPanel").classList.toggle("hidden", mode !== "quick");
   renderSummary();
   refreshFloatingAccount();
+  requestAnimationFrame(refreshAccountVisibility);
 }
 
 function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty);}
@@ -898,6 +944,7 @@ function validBackup(b){
  if(!d.sales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&typeof s.timestamp==="string"&&nonneg(s.total)&&[s.businessTotal,s.thirdPartyTotal].every(v=>v==null||nonneg(v))&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&(s.stockDeductions==null||(isObj(s.stockDeductions)&&Object.entries(s.stockDeductions).every(([id,q])=>stockCatalog().some(p=>p.id===id)&&qty(q)&&q>0)))))return false;
  if(!Object.entries(d.cashDays).every(([k,day])=>dateKey(k)&&isObj(day)&&nonneg(day.opening)&&typeof day.opened==="boolean"&&typeof day.closed==="boolean"&&(day.counted==null||nonneg(day.counted))&&Array.isArray(day.movements)&&day.movements.every(m=>isObj(m)&&safeId(m.id)&&typeof m.description==="string"&&nonneg(m.amount)&&["expense","sister","thirdParty","owner"].includes(m.type)&&["cash","external"].includes(m.source))&&(day.cutHistory==null||(Array.isArray(day.cutHistory)&&day.cutHistory.every(c=>isObj(c)&&num(c.counted)&&num(c.expected)&&num(c.difference))))))return false;
  if(d.inventory!=null&&(!isObj(d.inventory)||!Object.entries(d.inventory).every(([id,n])=>stockCatalog().some(p=>p.id===id)&&isObj(n)&&qty(n.warehouse)&&n.warehouse>=0&&qty(n.fridge))))return false;
+ if(d.cancelledSales!=null&&(!Array.isArray(d.cancelledSales)||!d.cancelledSales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&nonneg(s.total)&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&typeof s.cancelReason==="string")))return false;
  if(d.stockLog!=null&&(!Array.isArray(d.stockLog)||!d.stockLog.every(m=>isObj(m)&&typeof m.id==="string"&&typeof m.label==="string"&&dateKey(m.date)&&qty(m.warehouse)&&qty(m.fridge))))return false;
  return true;
 }
@@ -907,7 +954,7 @@ async function restoreBackup(file){
  let backup;try{backup=JSON.parse(await file.text());}catch(e){return alert("No se pudo leer el JSON.");}
  if(!validBackup(backup))return alert("Respaldo inválido o incompatible. No se cambió ningún registro.");
  if(!confirm("¿Reemplazar los datos actuales con "+backup.data.sales.length+" ventas del respaldo? Descarga un respaldo actual antes de continuar."))return;
- const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[]};
+ const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[],cancelledSales:d.cancelledSales||[]};
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(restored));}catch(e){return alert("No se pudo guardar el respaldo. No se reemplazaron los datos.");}
  location.reload();
 }
@@ -920,6 +967,7 @@ function switchView(viewId) {
   if(viewId==="inventoryView")renderInventory();
   if(viewId==="statsView")renderStats();
   refreshFloatingAccount();
+  requestAnimationFrame(refreshAccountVisibility);
 }
 
 document.querySelector("#todayLabel").textContent = new Date().toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" });
@@ -1063,7 +1111,7 @@ document.querySelector("#addCashMovementButton").addEventListener("click", () =>
   if (!day.opened || day.closed) return alert("La caja no está abierta.");
   const type=document.querySelector("#cashMovementType").value,source=document.querySelector("#cashMovementSource").value;
   if(type==="owner"&&source!=="cash")return alert("Un retiro debe salir de la caja.");
-  day.movements.push({id:crypto.randomUUID(),description,amount:cents(amount),type,source,timestamp:new Date().toISOString()});
+  day.movements.push({id:newId(),description,amount:cents(amount),type,source,timestamp:new Date().toISOString()});
   document.querySelector("#cashMovementDescription").value = "";
   document.querySelector("#cashMovementAmount").value = "";
   persist(); renderCash();
@@ -1102,7 +1150,7 @@ document.querySelector("#closeCashButton").addEventListener("click", () => {
   const mode=document.querySelector("#cashCountMode").value;
   const {remaining,difference}=cutMath(cashTotals(day).expected,cents(delivery),cents(counted));
   if(!confirm("¿Confirmas el corte? Entrega nueva: "+money(delivery)+". Efectivo esperado restante: "+money(remaining)+". "+cutLabel(mode,difference)+": "+cutDisplay(mode,difference)))return;
-  if(delivery>0)day.movements.push({id:crypto.randomUUID(),description:"Entrega a mamá · corte",amount:cents(delivery),type:"owner",source:"cash",timestamp:new Date().toISOString()});
+  if(delivery>0)day.movements.push({id:newId(),description:"Entrega a mamá · corte",amount:cents(delivery),type:"owner",source:"cash",timestamp:new Date().toISOString()});
   day.counted=cents(counted);day.closed=true;day.closedAt=new Date().toISOString();day.countMode=mode;day.cutExpected=remaining;day.cutDifference=difference;day.cutOwner=cashTotals(day).owner;
   document.querySelector("#closingOwnerInput").value="0";
   persist(); renderCash(); renderCashClosings();
@@ -1116,7 +1164,7 @@ document.getElementById("stockSave").addEventListener("click",stockChange);
 document.getElementById("statsPeriod").addEventListener("change",renderStats);
 document.getElementById("restoreBackupButton").addEventListener("click",()=>document.getElementById("restoreBackupInput").click());
 document.getElementById("restoreBackupInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";restoreBackup(file);});
-syncStockInputs();renderInventory();renderStats();
+syncStockInputs();renderInventory();renderStats();renderRecentSale();
 makeProductButtons("productGrid", "surtido", cart);
 makeProductButtons("quickSurtidoGrid", "surtido", quickCart);
 makeProductButtons("quickMacizaGrid", "maciza", quickCart);
@@ -1124,6 +1172,7 @@ makeDrinkButtons("drinkGrid", quickCart);
 makeDrinkButtons("individualDrinkGrid", cart);
 renderCart(cart);
 renderCart(quickCart);
+renderRecentSale();
 renderSummary();
 renderHistory();
 renderCash();
@@ -1135,8 +1184,8 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => {
 });
 
 for(const target of [cart,quickCart]) { const [input]=paymentNodes(target); input.addEventListener("input",()=>updatePayment(target)); const prefix=target===quickCart?"quick":"cart"; document.getElementById(prefix+"Exact").onclick=()=>{input.value=calculateCartTotal(target).toFixed(2);updatePayment(target);}; document.querySelectorAll(`[data-pay="${prefix}"]`).forEach(b=>b.onclick=()=>{input.value=b.dataset.amount;updatePayment(target);}); }
-
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Modo sin conexión aún no disponible",error));}</script>
+
 </body>
 </html>
