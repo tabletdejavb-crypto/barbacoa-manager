@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://uiaovsyeuhtypdvzjdkp.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://uiaovsyeuhtypdvzjdkp.supabase.co; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Barbacoa Manager · Nube piloto</title><link rel="icon" href="../icon.svg">
 <style>
 :root{color-scheme:dark;--bg:#15171c;--panel:#22252d;--line:#383b45;--gold:#e8c177;--muted:#aeb4c1;--green:#75b995}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f6;font:15px system-ui,sans-serif}main{max-width:580px;margin:auto;padding:24px 16px 40px}h1{font-size:25px;color:var(--gold);margin:6px 0}h2{font-size:19px;margin:0 0 12px}p{line-height:1.55}small,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:15px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold)}label{display:block;margin:14px 0 5px}input,button{font:inherit}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#17191e;color:#fff}button{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#2e333d;color:#f5f5f6;font-weight:700;margin-top:10px;cursor:pointer}button.primary{background:var(--gold);color:#17191e;border-color:var(--gold)}button:disabled{opacity:.5;cursor:wait}a{color:var(--gold)}[hidden]{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{padding:12px;background:#191c22;border-radius:9px}.metric strong{display:block;font-size:clamp(18px,5vw,25px);color:var(--gold);overflow-wrap:anywhere}.status{font-size:13px;padding:10px;border-left:3px solid var(--gold);background:#1c1e24}.pill{display:inline-block;padding:5px 9px;background:#31352f;color:var(--green);border-radius:9px;font-size:12px}.footer{margin-top:20px;font-size:12px}.warning{color:#e8c177}
-</style></head><body><main>
-<header><div class="eyebrow">BARBACOA MANAGER · V14.0 ALFA</div><h1>Centro de control</h1><p class="muted">Piloto en la nube · independiente de tu caja oficial.</p></header>
+#cashFrame{width:100%;height:83vh;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#15171c}select{width:100%;padding:12px;border-radius:8px;background:#17191e;color:white;border:1px solid var(--line)}.member{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.compact{font-size:12px}button.danger{color:#ffaaaa}</style></head><body><main>
+<header><div class="eyebrow">BARBACOA MANAGER · V14.0 BETA</div><h1>Centro de control</h1><p class="muted">Piloto en la nube · independiente de tu caja oficial.</p></header>
 <p id="status" class="status" role="status" aria-live="polite">Inicia sesión con tu cuenta personal.</p>
 <section class="panel" id="login"><h2>Acceso al negocio</h2><form id="loginForm">
 <label for="email">Correo electrónico</label><input id="email" type="email" required autocomplete="email" maxlength="254">
@@ -14,13 +14,15 @@
 <button class="primary" type="submit" id="signIn">Iniciar sesión</button><button type="button" id="signUp">Crear cuenta de prueba</button></form>
 <p class="muted">Crea una contraseña propia para Barbacoa Manager. No uses tu contraseña de Google ni la compartas. Registrarte no otorga acceso al negocio hasta que el administrador autorice tu cuenta.</p></section>
 <section id="account" class="panel" hidden><h2>Tu cuenta</h2><p id="emailDisplay"></p><p id="roleDisplay" class="pill"></p><button type="button" id="signOut">Cerrar sesión</button></section>
-<section id="dashboard" class="panel" hidden><div class="eyebrow">CONSULTA DE CAJA</div><h2 id="workspace"></h2><p id="date" class="muted"></p><div class="grid"><div class="metric"><small>Ventas propias</small><strong id="own">—</strong></div><div class="metric"><small>Total cobrado</small><strong id="total">—</strong></div><div class="metric"><small>Operaciones</small><strong id="count">—</strong></div><div class="metric"><small>Efectivo esperado</small><strong id="cash">—</strong></div></div><p class="muted" id="revision"></p><p id="box"></p><button type="button" id="refresh">Actualizar consulta</button><p class="warning">Consulta únicamente. Todavía no registra ventas ni importa respaldos.</p></section>
+<section id="dashboard" class="panel" hidden><div class="eyebrow">CONSULTA DE CAJA</div><h2 id="workspace"></h2><p id="date" class="muted"></p><div class="grid"><div class="metric"><small>Ventas propias</small><strong id="own">—</strong></div><div class="metric"><small>Total cobrado</small><strong id="total">—</strong></div><div class="metric"><small>Operaciones</small><strong id="count">—</strong></div><div class="metric"><small>Efectivo esperado</small><strong id="cash">—</strong></div></div><p class="muted" id="revision"></p><p id="box"></p><button type="button" id="refresh">Actualizar consulta</button><p class="warning">Beta: prueba con datos ficticios antes de utilizarla para cobrar. Solo una persona registra a la vez.</p></section>
+<section id="cashControl" class="panel" hidden><h2>Caja compartida</h2><p id="syncState" class="status" aria-live="polite"></p><button id="openCash" class="primary">Abrir caja en la nube</button><button id="closeCash" hidden>Cerrar vista de caja</button><button id="retrySync" hidden>Reintentar sincronización</button><button id="exportLocal" hidden>Descargar copia local</button><button id="exportCloud">Descargar respaldo de la nube</button><iframe id="cashFrame" title="Caja compartida" hidden></iframe></section>
+<section id="adminControl" class="panel" hidden><h2>Personal y acceso temporal</h2><p class="muted">La persona debe crear y confirmar su propia cuenta. Autorizarla no le entrega la caja hasta que pulses Asignar caja.</p><label for="staffEmail">Correo de la persona</label><input id="staffEmail" type="email" autocomplete="off"><label for="hours">Duración</label><select id="hours"><option value="8">8 horas</option><option value="24" selected>24 horas</option><option value="48">48 horas</option><option value="168">7 días</option></select><button id="grantStaff">Autorizar temporalmente</button><button id="assignStaff">Asignar caja</button><button id="takeCash">Recuperar caja para mí</button><button id="revokeStaff" class="danger">Retirar acceso</button><button id="listStaff">Consultar personal</button><p id="adminStatus" class="muted" role="status"></p><div id="staffList"></div><p class="compact muted">La persona autorizada como cajera puede modificar la copia completa de caja, incluidos precios e inventario. Los permisos detallados por función aún no están disponibles. El permiso expirado impide nuevas consultas y guardados, no elimina las copias previamente descargadas.</p></section>
 <p class="footer"><a href="../">Volver a la aplicación oficial</a> · Tu caja local no se ha modificado.</p></main>
 <script>
 "use strict";
 const URL_BASE="https://uiaovsyeuhtypdvzjdkp.supabase.co", PUBLIC_KEY="sb_publishable_llhe6Q9esmQGZ_W07GPh3w_YKcd2KAS";
 const el=id=>document.getElementById(id);
-let session=null,busy=false,loginBusy=false;
+let session=null,busy=false,loginBusy=false,workspace=null,remote=null,member=null,record=null,key=null,active=false,lockRelease=null,blocked=false,accessVerified=false,manageBusy=false;
 const money=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(n);
 const numeric=n=>typeof n==="number"&&Number.isFinite(n)?n:0;
 const fmtDate=()=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());return ["year","month","day"].map(k=>parts.find(p=>p.type===k).value).join("-");};
@@ -38,13 +40,13 @@ async function api(path,{method="GET",body,token}={}){
  }finally{clearTimeout(timer);}
 }
 function clearDashboard(){el("dashboard").hidden=true;for(const k of ["workspace","date","revision","box"])el(k).textContent="";for(const k of ["own","total","count","cash"])el(k).textContent="—";}
-function loggedOut(t){session=null;clearDashboard();el("account").hidden=true;el("emailDisplay").textContent="";el("roleDisplay").textContent="";el("login").hidden=false;message(t);}
-function showSession(s){if(!s?.access_token||!s?.user?.id)throw Error("No se recibió una sesión válida.");session={token:s.access_token,user:s.user};el("login").hidden=true;el("account").hidden=false;el("emailDisplay").textContent=s.user.email||"Cuenta personal";el("roleDisplay").textContent="Verificando permisos";message("Sesión iniciada. Consultando autorización…");refresh();}
+function loggedOut(t){stopCash();workspace=null;remote=null;member=null;record=null;key=null;blocked=false;accessVerified=false;el("cashControl").hidden=true;el("adminControl").hidden=true;el("staffList").replaceChildren();session=null;clearDashboard();el("account").hidden=true;el("emailDisplay").textContent="";el("roleDisplay").textContent="";el("login").hidden=false;message(t);}
+function showSession(s){if(!s?.access_token||!s?.user?.id)throw Error("No se recibió una sesión válida.");session={token:s.access_token,refresh:s.refresh_token,expires:Date.now()+Number(s.expires_in||3600)*1000,user:s.user};el("login").hidden=true;el("account").hidden=false;el("emailDisplay").textContent=s.user.email||"Cuenta personal";el("roleDisplay").textContent="Verificando permisos";message("Sesión iniciada. Consultando autorización…");refresh();}
 function setLoginBusy(v){loginBusy=v;el("signIn").disabled=v;el("signUp").disabled=v;}
 function authError(e){if(e.code==="email_not_confirmed")return "Confirma tu correo antes de iniciar sesión.";if(e.code==="invalid_credentials")return "Correo o contraseña incorrectos.";if(e.code==="over_email_send_rate_limit"||e.status===429)return "Límite temporal de intentos o correos. Intenta más tarde.";return "No se completó el acceso: "+String(e.message||"error de conexión").slice(0,200);}
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(loginBusy)return;setLoginBusy(true);const email=el("email").value.trim(),password=el("pass").value;el("pass").value="";try{showSession(await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}}));}catch(e){message(authError(e));}finally{setLoginBusy(false);}});
 el("signUp").addEventListener("click",async()=>{if(loginBusy||!el("loginForm").reportValidity())return;setLoginBusy(true);const email=el("email").value.trim(),password=el("pass").value;el("pass").value="";try{const r=await api("/auth/v1/signup",{method:"POST",body:{email,password}});if(r?.access_token)showSession(r);else message("Solicitud de registro enviada. Revisa tu correo y confirma tu cuenta. Después regresa a esta página e inicia sesión. Si el enlace abre una página local que no carga, regresa aquí y prueba iniciar sesión.");}catch(e){message(authError(e));}finally{setLoginBusy(false);}});
-el("signOut").addEventListener("click",async()=>{const old=session;loggedOut("Sesión cerrada en esta página.");if(old)try{await api("/auth/v1/logout?scope=local",{method:"POST",token:old.token});}catch{message("Sesión local cerrada. No se pudo confirmar el cierre remoto.");}});
+el("signOut").addEventListener("click",async()=>{if(record?.dirty&&!confirm("Hay cambios pendientes guardados en este navegador. Descarga la copia local antes de cerrar. ¿Cerrar de todos modos?"))return;const old=session;loggedOut("Sesión cerrada en esta página.");if(old)try{await api("/auth/v1/logout?scope=local",{method:"POST",token:old.token});}catch{message("Sesión local cerrada. No se pudo confirmar el cierre remoto.");}});
 function showSummary(w,s,m){
  el("workspace").textContent=w.name;const today=fmtDate(),d=s.data;
  el("date").textContent="Jornada "+today;
@@ -60,17 +62,134 @@ function showSummary(w,s,m){
  el("dashboard").hidden=false;message("Consulta actualizada a las "+new Date().toLocaleTimeString("es-MX")+".");
 }
 async function refresh(){if(!session||busy)return;const current=session;busy=true;try{
- const options={token:current.token};
+ const options={token:await validToken(current)};
  const members=await api("/rest/v1/bm_members?select=workspace_id,role,active,expires_at",options);
  if(session!==current)return;
- const member=members.find(x=>x.active&&(!x.expires_at||Date.parse(x.expires_at)>Date.now()));
- if(!member){clearDashboard();el("roleDisplay").textContent="Pendiente de autorización";message("Tu cuenta existe. Aún no tienes acceso autorizado al negocio.");return;}
- const filter=encodeURIComponent(member.workspace_id);
- const [workspaces,states]=await Promise.all([api("/rest/v1/bm_workspaces?select=id,name&id=eq."+filter,options),api("/rest/v1/bm_state?select=revision,data,updated_at&workspace_id=eq."+filter,options)]);
+ const nextMember=members.find(x=>x.active&&(!x.expires_at||Date.parse(x.expires_at)>Date.now()));
+ if(!nextMember){member=null;accessVerified=false;stopCash();el("adminControl").hidden=true;el("cashControl").hidden=true;}
+ const memberForRead=nextMember;
+ if(!memberForRead){clearDashboard();el("roleDisplay").textContent="Pendiente de autorización";message("Tu cuenta existe. Aún no tienes acceso autorizado al negocio.");return;}
+ const filter=encodeURIComponent(memberForRead.workspace_id);
+ const [workspaces,states]=await Promise.all([api("/rest/v1/bm_workspaces?select=id,name,writer_id&id=eq."+filter,options),api("/rest/v1/bm_state?select=revision,data,updated_at,last_request&workspace_id=eq."+filter,options)]);
  if(session!==current)return;
- if(!workspaces.length||!states.length){clearDashboard();el("roleDisplay").textContent="Sin acceso";message("Tu acceso no está disponible o ha expirado.");return;}
- showSummary(workspaces[0],states[0],member);
- }catch(e){if(session!==current)return;if(e.status===401){loggedOut("Tu sesión expiró. Inicia sesión nuevamente.");return;}clearDashboard();message("No se pudo verificar la consulta. Los datos se ocultaron por seguridad.");}finally{busy=false;}}
+ if(!workspaces.length||!states.length){accessVerified=false;stopCash();el("cashControl").hidden=true;el("adminControl").hidden=true;clearDashboard();el("roleDisplay").textContent="Sin acceso";message("Tu acceso no está disponible o ha expirado.");return;}
+ workspace=workspaces[0];remote=states[0];member=memberForRead;accessVerified=true;prepareRecord();showSummary(workspace,remote,member);updateControls();if(active){if(!isWriter()){stopCash();updateControls();}else{await synchronize(current,options.token);updateControls();}}
+ }catch(e){if(session!==current)return;if(e.status===401){loggedOut("Tu sesión expiró. Inicia sesión nuevamente.");return;}accessVerified=false;clearDashboard();el("adminControl").hidden=true;el("syncState").textContent=record?.dirty?"Sin conexión · cambios guardados localmente, pendientes de enviar.":"No se pudo verificar la conexión. No cambies de encargado todavía.";message("No se pudo verificar la consulta. Tus cambios locales no se borraron.");}finally{busy=false;}}
+
+async function validToken(current){
+ if(current!==session)throw Error("Sesión cambiada");
+ if(Date.now()<current.expires-60000)return current.token;
+ if(!current.refresh)throw Object.assign(Error("Sesión vencida"),{status:401});
+ if(!current.renewing)current.renewing=api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:current.refresh}}).then(s=>{if(!s.access_token||!s.refresh_token)throw Error("No se renovó la sesión");current.token=s.access_token;current.refresh=s.refresh_token;current.expires=Date.now()+Number(s.expires_in||3600)*1000;return current.token;}).finally(()=>{current.renewing=null;});
+ return current.renewing;
+}
+function isWriter(){return !!(session&&workspace&&member&&member.active&&["admin","cashier"].includes(member.role)&&workspace.writer_id===session.user.id&&(!member.expires_at||Date.parse(member.expires_at)>Date.now()));}
+function prepareRecord(){
+ const next="bm-cloud-beta-v1:"+session.user.id+":"+workspace.id;
+ if(key===next)return;
+ if(active)stopCash();
+ key=next;blocked=false;record=null;
+ try{const raw=localStorage.getItem(key);if(raw){const x=JSON.parse(raw);if(!Number.isSafeInteger(x.base)||!Number.isSafeInteger(x.version)||typeof x.dirty!=="boolean"||(x.raw!==null&&typeof x.raw!=="string"))throw Error();record=x;}}catch{blocked=true;message("No se pudo leer la copia local. No se reemplazará automáticamente.");}
+}
+function store(next){const serialized=JSON.stringify(next);localStorage.setItem(key,serialized);record=next;}
+function seedRecord(){store({base:Number(remote.revision),raw:remote.data===null?null:JSON.stringify(remote.data),version:0,dirty:false,pending:null});}
+function markConflict(t){blocked=true;stopCash();el("syncState").textContent=t+" Descarga la copia local y no continúes cobrando en esta versión.";updateControls();}
+function updateControls(){
+ el("cashControl").hidden=false;el("adminControl").hidden=!(member?.role==="admin"&&accessVerified);
+ el("openCash").hidden=active||!isWriter()||!accessVerified||blocked;
+ el("closeCash").hidden=!active;el("retrySync").hidden=!active||!record?.dirty;
+ el("exportLocal").hidden=!record?.raw;el("exportCloud").disabled=!remote?.data||!accessVerified;
+ if(blocked){el("syncState").textContent="Conflicto o copia local ilegible. No se sobrescribirá la nube. Conserva el respaldo local.";return;}
+ if(record?.dirty){el("syncState").textContent="Cambios pendientes de sincronizar · guardados en este navegador.";}
+ else if(isWriter())el("syncState").textContent=active?"Caja abierta · sincronizada hasta el último guardado.":"Tienes el turno de caja. Abre la vista para registrar.";
+ else el("syncState").textContent="Solo consulta · otra persona tiene la caja asignada.";
+}
+function stopCash(){
+ active=false;
+ const frame=el("cashFrame");frame.hidden=true;frame.removeAttribute("src");
+ if(lockRelease){const release=lockRelease;lockRelease=null;release();}
+ el("closeCash").hidden=true;el("retrySync").hidden=true;
+}
+el("openCash").onclick=async()=>{
+ if(active||busy||blocked||!accessVerified||!isWriter())return;
+ if(!navigator.locks){message("Este navegador no admite el bloqueo de caja. Usa Chrome actualizado.");return;}
+ const expectedKey=key;
+ el("openCash").disabled=true;
+ try{
+ await navigator.locks.request(expectedKey,{ifAvailable:true},async lock=>{
+  if(!lock){message("Ya hay una vista de caja abierta en este navegador.");return;}
+  if(key!==expectedKey||!isWriter()||!accessVerified)return;
+  // Re-read after acquiring the local single-tab lock.
+  try{const saved=localStorage.getItem(key);record=saved?JSON.parse(saved):null;
+  if(!record||!record.dirty)seedRecord();
+  else if(!compatible()) {markConflict("La nube cambió desde tu última copia.");return;}}
+  catch{markConflict("No se pudo preparar la copia local.");return;}
+  active=true;el("cashFrame").src="./caja.html";el("cashFrame").hidden=false;updateControls();refresh();
+  await new Promise(resolve=>{lockRelease=resolve;});
+ });
+ }catch(e){message("No se pudo abrir la caja de forma segura.");}finally{el("openCash").disabled=false;}
+};
+function compatible(){
+ if(!record||!remote)return false;
+ return Number(remote.revision)===record.base||!!(record.pending&&Number(remote.revision)===record.pending.expected+1&&remote.last_request===record.pending.id);
+}
+function ack(p,revision){
+ if(!record||record.pending?.id!==p.id)return;
+ store({...record,base:Number(revision),dirty:record.version!==p.version,pending:null});
+}
+async function synchronize(current,token){
+ if(!active||!record||blocked)return;
+ if(!isWriter()){stopCash();return;}
+ if(record.pending&&Number(remote.revision)===record.pending.expected+1&&remote.last_request===record.pending.id){ack(record.pending,remote.revision);}
+ if(Number(remote.revision)!==record.base){markConflict("La revisión de la nube es distinta.");return;}
+ if(!record.dirty)return;
+ if(!record.pending)store({...record,pending:{id:crypto.randomUUID(),expected:record.base,version:record.version,raw:record.raw}});
+ const p=record.pending;
+ try{
+ const result=await api("/rest/v1/rpc/bm_save_snapshot",{method:"POST",token,body:{p_workspace:workspace.id,p_expected:p.expected,p_request:p.id,p_data:JSON.parse(p.raw)}});
+ if(session!==current||!active)return;
+ if(result?.status!=="saved"){markConflict("El servidor rechazó la revisión o el turno.");return;}
+ ack(p,result.revision);remote={...remote,revision:result.revision,data:JSON.parse(p.raw),last_request:p.id,updated_at:new Date().toISOString()};showSummary(workspace,remote,member);
+ }catch(e){el("syncState").textContent="No se confirmó el guardado remoto. Se conserva la copia local y el reintento.";}
+}
+window.BM={
+ ready:()=>active&&!blocked&&isWriter(),
+ read:()=>{if(!active||blocked||!isWriter())throw Error("Caja sin permiso");return record?.raw||null;},
+ write:raw=>{
+  if(!active||blocked||!isWriter())throw Error("Caja sin permiso de escritura");
+  if(typeof raw!=="string"||raw.length>1200000)throw Error("Copia demasiado grande para el piloto");
+  if(record.raw===raw)return;
+  try{store({...record,raw,version:record.version+1,dirty:true});}catch(e){alert("No se pudo guardar localmente. Detén los cobros y revisa el almacenamiento.");throw e;}
+  el("syncState").textContent="Guardado localmente · pendiente de sincronizar.";refresh();
+ },
+ canImport:()=>active&&!blocked&&isWriter()&&member.role==="admin"&&record.base===0&&!record.dirty&&record.raw===null,
+ ping:()=>refresh()
+};
+el("closeCash").onclick=()=>{if(record?.dirty){message("Todavía hay cambios pendientes. Sincroniza o descarga la copia local antes de cerrar.");return;}stopCash();updateControls();};
+el("retrySync").onclick=refresh;
+function download(raw,suffix){
+ if(!raw)return;const data=JSON.parse(raw);const b=new Blob([JSON.stringify({app:"Barbacoa Manager",version:13,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="barbacoa-"+suffix+"-"+fmtDate()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+el("exportLocal").onclick=()=>{try{download(record?.raw,"local-piloto");}catch{message("No se pudo generar el respaldo local.");}};
+el("exportCloud").onclick=()=>{if(accessVerified&&remote?.data)download(JSON.stringify(remote.data),"nube-piloto");};
+async function manage(action){
+ if(!session||member?.role!=="admin"||!accessVerified||!workspace||!remote||manageBusy)return;
+ if(action!=="list"&&(active||record?.dirty)){el("adminStatus").textContent="Cierra la vista de caja después de sincronizar los cambios.";return;}
+ const email=el("staffEmail").value.trim();
+ if(["grant","assign","revoke"].includes(action)&&(!email||!el("staffEmail").checkValidity())){el("adminStatus").textContent="Escribe el correo de la cuenta confirmada.";return;}
+ if(["assign","take","revoke"].includes(action)&&!confirm("Confirma que la persona que tenía caja dejó de cobrar, guardó un respaldo y no tiene cambios pendientes. ¿Cambiar permisos?"))return;
+ manageBusy=true;const current=session;
+ try{
+ const token=await validToken(current);
+ const result=await api("/rest/v1/rpc/bm_manage_access",{method:"POST",token,body:{p_workspace:workspace.id,p_action:action,p_email:email,p_hours:Number(el("hours").value),p_expected:Number(remote.revision)}});
+ if(session!==current)return;
+ if(action==="list"){const list=el("staffList");list.replaceChildren();for(const m of result){const p=document.createElement("p");p.className="member";p.textContent=m.email+" · "+m.role+(m.writer?" · Caja asignada":"")+(m.active?(m.expires_at?" · Vence "+new Date(m.expires_at).toLocaleString("es-MX"):" · Permanente"):" · Revocado");list.append(p);}el("adminStatus").textContent="Personal consultado.";}
+ else{el("adminStatus").textContent="Cambio guardado. Comprueba el personal y el turno de caja.";await refresh();}
+ }catch(e){el("adminStatus").textContent="No se completó: "+String(e.message||"error de conexión").slice(0,180);}
+ finally{manageBusy=false;}
+}
+for(const [button,action] of Object.entries({grantStaff:"grant",assignStaff:"assign",takeCash:"take",revokeStaff:"revoke",listStaff:"list"}))el(button).onclick=()=>manage(action);
 el("refresh").onclick=refresh;document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},5000);
 // No persistimos sesiones, datos ni contraseñas en el piloto.
 if(location.hash){history.replaceState(null,"",location.pathname+location.search);message("Regresa a iniciar sesión con tu correo y contraseña.");}
