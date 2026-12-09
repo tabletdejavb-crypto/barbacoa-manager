@@ -173,7 +173,7 @@ dialog form { display:grid; gap:15px; }
 #posLogin,#posBar{width:min(100% - 28px,760px);margin:16px auto}#posLogin{max-width:430px;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface-2)}#posLogin input{width:100%;margin:6px 0 14px}#posLogin label{display:block}#posLogin h1{font-size:29px}#posBar{font-size:13px;background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:12px}#posBar .posButtons{display:flex;gap:6px;flex-wrap:wrap}#posBar button{font-size:12px;min-height:36px;padding:7px 10px;flex:1}#posStatus{display:block;margin:8px 0;overflow-wrap:anywhere}#posLogin[hidden],#posBar[hidden],.app-shell[hidden]{display:none!important}body.pos-viewer .floating-account{display:none!important}body.pos-viewer .view button:not([data-view]){opacity:.45}body.pos-viewer dialog{display:none!important}</style>
 </head>
 <body>
-<section id="posLogin"><p class="eyebrow">BARBACOA MANAGER · PILOTO PIN</p><h1>Barbacoa <span>Manager</span></h1><p>Acceso personal al punto de venta.</p><form id="posLoginForm"><label for="posAlias">Usuario</label><input id="posAlias" required autocomplete="username" maxlength="24" placeholder="JAVB"><label for="posPin">PIN</label><input id="posPin" type="password" inputmode="numeric" autocomplete="current-password" required pattern="[0-9]{6,12}" maxlength="12"><button class="primary-button" type="submit" id="posEnter">Iniciar sesión</button></form><p id="posLoginStatus" role="status">Tres intentos incorrectos bloquean tu usuario.</p><p><a href="../">Volver a la caja original sin nube</a></p></section>
+<section id="posLogin"><p class="eyebrow">BARBACOA MANAGER · MULTICAJERO BETA</p><h1>Barbacoa <span>Manager</span></h1><p>Acceso personal al punto de venta.</p><form id="posLoginForm"><label for="posAlias">Usuario</label><input id="posAlias" required autocomplete="username" maxlength="24" placeholder="JAVB"><label for="posPin">PIN</label><input id="posPin" type="password" inputmode="numeric" autocomplete="current-password" required pattern="[0-9]{6,12}" maxlength="12"><button class="primary-button" type="submit" id="posEnter">Iniciar sesión</button></form><p id="posLoginStatus" role="status">Tres intentos incorrectos bloquean tu usuario.</p><p><a href="../">Volver a la caja original sin nube</a></p></section>
 <section id="posBar" hidden><strong id="posWho"></strong><small id="posStatus" role="status">Conectando…</small><div class="posButtons"><button class="secondary-button" id="posClaim" hidden>Tomar caja</button><button class="secondary-button" id="posRelease" hidden>Entregar caja</button><button class="secondary-button" id="posRecover" hidden>Liberar turno (admin)</button><button class="secondary-button" id="posBackup" hidden>Respaldo</button><button class="secondary-button" id="posExit">Salir</button></div></section>
   <div class="app-shell" hidden>
     <header class="topbar">
@@ -353,7 +353,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v14 · Piloto PIN</span></footer>
+    <footer>Barbacoa Manager <span>· v14.1 · Multicajero BETA</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -388,53 +388,61 @@ dialog form { display:grid; gap:15px; }
 "use strict";
 const POS=(()=>{
  const base="https://uiaovsyeuhtypdvzjdkp.supabase.co",pub="sb_publishable_llhe6Q9esmQGZ_W07GPh3w_YKcd2KAS",ws="4cd6fc29-95ac-4558-8d0d-951c6ef0a178";
- const el=id=>document.getElementById(id),shell=document.querySelector(".app-shell");let session=null,remote=null,record=null,key=null,busy=false,blocked=false,verified=false,initialized=false;
- const notice=t=>{el("posStatus").textContent=t;};
- async function rpc(name,body){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",credentials:"omit",signal:ctrl.signal});if(!r.ok)throw Error("No se pudo conectar con la nube");return await r.json();}finally{clearTimeout(timer);}}
- const call=(action,expected=null,request=null,data=null)=>rpc("bm_pos_access",{p_token:session.token,p_action:action,p_expected:expected,p_request:request,p_data:data});
+ const el=id=>document.getElementById(id),shell=document.querySelector(".app-shell");
+ let session=null,remote=null,record=null,key=null,busy=false,blocked=false,verified=false,initialized=false,releaseLock=null;
+ const notice=t=>el("posStatus").textContent=t;
+ async function rpc(name,body){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:pub,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",credentials:"omit",signal:ctrl.signal,referrerPolicy:"no-referrer"});if(!r.ok)throw Error("No se pudo conectar con la nube");return await r.json();}finally{clearTimeout(timer);}}
+ const call=(action,expected=null,request=null,data=null)=>rpc("bm_pos_multi",{p_token:session.token,p_action:action,p_expected:expected,p_request:request,p_data:data});
  function store(x){localStorage.setItem(key,JSON.stringify(x));record=x;}
- function seed(){store({base:Number(remote.revision),raw:remote.data===null?null:JSON.stringify(remote.data),version:0,dirty:false,pending:null});}
- function compatible(){return Number(remote.revision)===record?.base||!!(record?.pending&&Number(remote.revision)===record.pending.expected+1&&remote.last_request===record.pending.id);}
- function writeable(){return !!(session&&remote?.writer&&!blocked);}
- function mode(){const writer=writeable();document.body.classList.toggle("pos-viewer",!writer);shell.inert=blocked||!session;el("posWho").textContent=session?session.alias+" · "+(session.role==="admin"?"Administrador":"Cajero"):"";
- el("posClaim").hidden=!session||!verified||blocked||writer||!!remote?.writer_alias||!!record?.dirty;
- el("posRelease").hidden=!writer;el("posRecover").hidden=!session||session.role!=="admin"||!verified||!remote?.writer_alias||writer||!!record?.dirty;
+ function seed(r){store({base:Number(r.revision),raw:r.data===null?null:JSON.stringify(r.data),version:0,dirty:false,pending:null});}
+ function writable(){return !!(session&&verified&&!blocked&&!record?.dirty);}
+ function mode(){shell.inert=!session||blocked||!verified||!!record?.dirty;
+ document.body.classList.remove("pos-viewer");el("posWho").textContent=session?session.alias+" · "+(session.role==="admin"?"Administrador":"Cajero"):"";
+ for(const id of ["posClaim","posRelease","posRecover"])el(id).hidden=true;
  el("posBackup").hidden=!record?.raw&&!remote?.data;
- if(blocked)notice("Caja detenida: conflicto o acceso perdido. Descarga respaldo local antes de continuar.");
- else if(record?.dirty)notice("Cambios guardados localmente · pendientes de enviar.");
- else if(!verified)notice("Sin conexión confirmada · comprueba el estado antes de cobrar.");
- else if(writer)notice("Tu turno · sincronizado hasta el último cambio.");
- else notice("Solo consulta · "+(remote?.writer_alias?"Caja a cargo de "+remote.writer_alias:"Caja disponible"));
+ if(blocked)notice("Caja detenida. Conserva el respaldo local antes de continuar.");
+ else if(record?.dirty)notice(verified?"Enviando operación… espera la confirmación.":"Sin conexión · operación guardada localmente; no vuelvas a cobrarla.");
+ else if(!verified)notice("Sin conexión confirmada · cobros pausados.");
+ else notice("Multicajero · sincronizado · revisión "+remote.revision);
  }
  function halt(t){blocked=true;verified=false;mode();notice(t);}
- function ack(p,rev){if(record?.pending?.id===p.id)store({...record,base:Number(rev),dirty:record.version!==p.version,pending:null});}
  async function sync(){if(!session||busy||blocked)return;busy=true;const current=session;try{
- const r=await call("read");if(session!==current)return;if(r.status!=="ok"){halt("Acceso bloqueado, revocado o vencido. Guarda copia local y sal.");return;}
- const old=remote;remote=r;verified=true;
- if(record?.pending&&Number(r.revision)===record.pending.expected+1&&r.last_request===record.pending.id)ack(record.pending,r.revision);
- if(record?.dirty){if(!r.writer||!compatible()){halt("Conflicto de caja. Conserva la copia local; no se reemplazó la nube.");return;}
- if(!record.pending)store({...record,pending:{id:crypto.randomUUID(),expected:record.base,version:record.version,raw:record.raw}});
- const p=record.pending,save=await call("save",p.expected,p.id,JSON.parse(p.raw));if(session!==current)return;
- if(save.status!=="saved"){halt("El servidor rechazó el guardado. Descarga la copia local.");return;}ack(p,save.revision);remote={...r,revision:save.revision,data:JSON.parse(p.raw),last_request:p.id};
- }else if(r.writer&&Number(r.revision)!==record?.base){halt("La nube cambió mientras tenías caja. Conserva tu copia.");return;}
- else if(!r.writer&&(!old||r.revision!==old.revision||old.writer)){if(initialized&&!window.posUI.hasDraft()){window.posUI.refresh();}}
+ const r=await call("read");if(session!==current)return;
+ if(r.status!=="ok"){halt("Acceso bloqueado, revocado o vencido. Guarda la copia local y sal.");return;}
+ verified=true;remote=r;
+ if(record?.dirty){
+ if(!record.pending){store({...record,pending:{id:crypto.randomUUID(),expected:record.base,version:record.version,raw:record.raw}});}
+ const p=record.pending;
+ if(p.raw!==record.raw||p.version!==record.version){halt("Hay cambios antiguos sin confirmar. Descarga el respaldo local antes de continuar.");return;}
+ const save=await call("save",p.expected,p.id,JSON.parse(p.raw));if(session!==current)return;
+ if(save.status!=="saved"){halt(save.status==="stock_conflict"?"Inventario insuficiente por otro cobro. Conserva el respaldo; revisa la operación.":save.status==="cash_closed"?"La caja no está abierta. Conserva el respaldo y revisa la operación.":"Conflicto o cambio no confirmado. Descarga la copia local; no se reemplazó la nube.");return;}
+ const latest=await call("read");if(session!==current)return;
+ if(latest.status!=="ok"||Number(latest.revision)<Number(save.revision)){halt("No se pudo confirmar la última revisión. Conserva el respaldo.");return;}
+ remote=latest;seed(latest);if(initialized)window.posUI.refresh();
+ }else if(Number(r.revision)!==record?.base){seed(r);if(initialized)window.posUI.refresh();}
  mode();
  }catch(e){verified=false;mode();}finally{busy=false;}}
- async function enter(e){e.preventDefault();if(busy)return;busy=true;el("posEnter").disabled=true;const alias=el("posAlias").value.trim().toUpperCase(),pin=el("posPin").value;el("posPin").value="";
+ function acquire(k){return new Promise((resolve,reject)=>{if(!navigator.locks){reject(Error("Bloqueo no disponible"));return;}navigator.locks.request(k,{ifAvailable:true},lock=>{if(!lock){resolve(false);return;}return new Promise(done=>{releaseLock=done;resolve(true);});}).catch(reject);});}
+ async function enter(e){e.preventDefault();if(busy||initialized)return;busy=true;el("posEnter").disabled=true;const alias=el("posAlias").value.trim().toUpperCase(),pin=el("posPin").value;el("posPin").value="";
  try{const result=await rpc("bm_pos_login",{p_workspace:ws,p_alias:alias,p_pin:pin});if(result.status!=="ok"){el("posLoginStatus").textContent=result.status==="locked"?"Usuario bloqueado. Desbloquéalo en BM Control.":result.status==="limited"?"Este piloto requiere las seis funciones autorizadas.":("Acceso incorrecto o no disponible."+(result.remaining!=null?" Intentos restantes: "+result.remaining:""));return;}
- session=result;remote=await call("read");if(remote.status!=="ok")throw Error("No autorizado");key="bm-pos-pin-v1:"+ws+":"+session.alias;const saved=localStorage.getItem(key);record=saved?JSON.parse(saved):null;
+ session=result;remote=await call("read");if(remote.status!=="ok")throw Error("No autorizado");key="bm-pos-pin-v1:"+ws+":"+session.alias;
+ if(!await acquire(key)){throw Error("Cierra la otra pestaña de caja de este usuario");}
+ const saved=localStorage.getItem(key);record=saved?JSON.parse(saved):null;
  if(record&&(!Number.isSafeInteger(record.base)||!Number.isSafeInteger(record.version)||typeof record.dirty!=="boolean"))throw Error("Copia local inválida");
- if(record?.dirty&&(!remote.writer||!compatible())){blocked=true;}else if(remote.writer&&!record?.dirty)seed();
- verified=true;el("posLogin").hidden=true;el("posBar").hidden=false;shell.hidden=false;initializeOriginal();initialized=true;mode();
- }catch(e){session=null;el("posLoginStatus").textContent="No se pudo abrir la caja de forma segura. Conserva tus respaldos y usa la versión original.";}finally{busy=false;el("posEnter").disabled=false;}}
- async function change(action){if(busy||blocked||!verified||!session)return;if(record?.dirty){notice("Primero sincroniza los cambios.");return;}if(window.posUI.hasDraft()){alert("Termina la cuenta en curso.");return;}if(action==="recover"&&!confirm("¿Liberar la caja? Confirma que la otra persona terminó de cobrar, sincronizó y guardó su respaldo."))return;if(action==="release"&&!confirm("¿Entregar el turno?"))return;busy=true;try{const r=await call(action,Number(remote.revision));if(r.status!=="ok"){notice("El turno o la revisión cambiaron. Actualiza la consulta.");return;}remote=r;if(r.writer)seed();window.posUI.refresh();mode();}catch{verified=false;mode();}finally{busy=false;}}
- function backup(){const raw=record?.dirty||blocked?record?.raw:(remote?.data?JSON.stringify(remote.data):record?.raw);if(!raw)return;const b=new Blob([JSON.stringify({app:"Barbacoa Manager",version:13,exportedAt:new Date().toISOString(),data:JSON.parse(raw)},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="barbacoa-pin-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
- el("posLoginForm").addEventListener("submit",enter);el("posClaim").onclick=()=>change("claim");el("posRelease").onclick=()=>change("release");el("posRecover").onclick=()=>change("recover");el("posBackup").onclick=backup;
- el("posExit").onclick=async()=>{if(window.posUI?.hasDraft()||record?.dirty){alert("Termina las cuentas y sincroniza antes de salir. Si hay conflicto, descarga el respaldo.");if(!blocked)return;}try{await call("logout");}catch{}location.reload();};
- // The original UI remains read-only for non-writers. Server also rejects writes.
- for(const evt of ["click","submit","change","input","keydown"])document.addEventListener(evt,e=>{if(!shell.contains(e.target)||writeable())return;if(e.target.closest?.(".tab[data-view]")&&evt==="click")return;if(e.target.closest?.("#historyDate,#statsPeriod")&&["click","change","input","keydown"].includes(evt))return;if(e.target.closest?.("button,input,select,textarea,form")){e.preventDefault();e.stopImmediatePropagation();}},true);
- setInterval(()=>{if(!document.hidden)sync();},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
- return {read(){return (writeable()||blocked)&&record?.raw?record.raw:remote?.data?JSON.stringify(remote.data):null;},write(raw){if(!writeable())throw Error("Caja de solo consulta");if(raw.length>1200000)throw Error("Copia demasiado grande");if(record.raw===raw)return;try{store({...record,raw,version:record.version+1,dirty:true});}catch(e){halt("No se pudo guardar localmente. Detén los cobros.");throw e;}mode();sync();},canImport(){return writeable()&&session.role==="admin"&&!record?.dirty&&verified;}};
+ if(!record?.dirty)seed(remote);
+ verified=true;initializeOriginal();initialized=true;el("posLogin").hidden=true;el("posBar").hidden=false;shell.hidden=false;mode();
+ }catch(e){session=null;if(releaseLock){releaseLock();releaseLock=null;}el("posLoginStatus").textContent="No se pudo abrir la caja: "+String(e.message).slice(0,130)+". Conserva tus respaldos.";}finally{busy=false;el("posEnter").disabled=false;if(initialized)sync();}}
+ function backup(){const raw=record?.dirty||blocked?record?.raw:(remote?.data?JSON.stringify(remote.data):record?.raw);if(!raw)return;const b=new Blob([JSON.stringify({app:"Barbacoa Manager",version:13,exportedAt:new Date().toISOString(),data:JSON.parse(raw)},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="barbacoa-multicaja-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+ el("posLoginForm").addEventListener("submit",enter);el("posBackup").onclick=backup;
+ el("posExit").onclick=async()=>{if(window.posUI?.hasDraft()||record?.dirty){if(!blocked){alert("Termina las cuentas y sincroniza antes de salir.");return;}if(!confirm("Descarga el respaldo antes de salir. ¿Cerrar de todos modos?"))return;}try{await call("logout");}catch{}location.reload();};
+ setInterval(()=>{if(!document.hidden)sync();},3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});window.addEventListener("online",sync);
+ return {read(){return record?.raw??null;},write(raw){
+ if(record?.raw===raw)return;
+ if(!writable())throw Error("Caja esperando confirmación");
+ if(raw.length>1200000)throw Error("Copia demasiado grande");
+ try{store({...record,raw,version:record.version+1,dirty:true,pending:null});}catch(e){halt("No se pudo guardar localmente. Detén los cobros.");throw e;}
+ mode();sync();
+ },canImport(){return writable()&&session.role==="admin";},alias(){return session?.alias||"";}};
 })();
 
 function initializeOriginal(){
@@ -747,7 +755,7 @@ function saleInventoryPlan(items,original=null,pending=null){
 function saveCurrentSale(target,mode){
  if(!target.length)return;
  const day=getTodayCashDay();if(day.closed)return alert("Reabre la caja antes de cobrar.");
- if(!day.opened&&!confirm("La caja aún no está abierta. ¿Registrar esta venta de todos modos?"))return;
+ if(!day.opened)return alert("Abre la caja compartida antes de cobrar.");
  const [receivedInput]=paymentNodes(target),received=Number(receivedInput.value),total=cents(calculateCartTotal(target));
  if(!receivedInput.value||!Number.isFinite(received)||received<total)return alert("Efectivo insuficiente");
  const draft=drafts.get(target),original=draft?.kind==="edit"?state.sales.find(x=>x.id===draft.original.id):null,pending=draft?.kind==="pending"?combinePending(draft.ids||[draft.id]):null;
@@ -755,7 +763,7 @@ function saveCurrentSale(target,mode){
  if(draft?.kind==="pending"&&(!pending||pending.orders.some(o=>o.items.length!==target.filter(x=>x.pendingOrderId===o.id).length)||pending.items.length!==target.filter(x=>x.pendingOrderId).length))return alert("El pedido pendiente cambió. Vacía la cuenta y vuelve a cargarlo.");
  const items=target.map(({name,price,thirdParty,productId,category,kind,type,orderPrice})=>({name,price,thirdParty:Boolean(thirdParty),productId:productId||null,category:category||null,...(kind?{kind,type,orderPrice}:{})}));
  const thirdPartyTotal=cents(items.reduce((n,i)=>n+(i.thirdParty?i.price:0),0)),plan=saleInventoryPlan(items,original,pending);
- if(plan.short.length&&!confirm("Inventario insuficiente: "+plan.short.join(", ")+". ¿Registrar y revisar el inventario?"))return;
+ if(plan.short.length)return alert("Inventario insuficiente: "+plan.short.join(", ")+". Revisa existencias antes de cobrar.");
  if(original){const recounted=Object.keys(plan.delta).some(id=>state.stockLog.some(m=>m.id===id&&m.timestamp>original.timestamp&&/conteo/i.test(m.label)));if(recounted&&!confirm("Hay un conteo posterior. Verifica el inventario físico después de corregir. ¿Continuar?"))return;if(!confirm("Sustituir la venta original de "+money(original.total)+" por "+money(total)+"? Comprueba el efectivo entregado o devuelto físicamente."))return;}
  const sale={id:newId(),date:todayKey(),timestamp:new Date().toISOString(),mode,received:cents(received),change:cents(received-total),items,total,thirdPartyTotal,businessTotal:cents(total-thirdPartyTotal),stockDeductions:plan.deductions,...(original?{correctsSaleId:original.id}:{}),...(pending?{pendingOrderIds:pending.orders.map(o=>o.id),pendingLabel:pending.label}:{})};
  const before=JSON.stringify(state);
@@ -765,7 +773,7 @@ function saveCurrentSale(target,mode){
   if(pending){const ids=new Set(pending.orders.map(o=>o.id));state.pendingOrders=state.pendingOrders.filter(x=>!ids.has(x.id));}
   state.sales.push(sale);POS.write(JSON.stringify(state));
  }catch(e){state=JSON.parse(before);return alert("No se pudo guardar. No se modificó la venta original.");}
- drafts.delete(target);target.length=0;receivedInput.value="";renderCart(target);persist();alert("Venta registrada: "+money(total));document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
+ drafts.delete(target);target.length=0;receivedInput.value="";renderCart(target);persist();alert("Venta guardada localmente: "+money(total)+". Espera confirmación de la nube.");document.getElementById("recentSale").scrollIntoView({block:"start",behavior:"smooth"});
 }
 
 function renderHistory() {
@@ -795,7 +803,7 @@ function renderHistory() {
     const cajaCerrada = sale.date!==todayKey() || Boolean(state.cashDays[sale.date]?.closed);
     entry.innerHTML = `
       <div class="history-line">
-        <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small>${historyDrinkChips(sale.items)}</div>
+        <div class="history-description"><strong>${escapeHtml(sale.date)} · ${time} · ${modeName}${sale.cashier?" · "+escapeHtml(sale.cashier):""}</strong><small>${escapeHtml(names)}${thirdPartyNote}</small>${historyDrinkChips(sale.items)}</div>
         <div class="history-actions"><strong>${money(sale.total)}</strong></div>
       </div>
       <p class="history-payment">Recibido: ${Number.isFinite(sale.received)?money(sale.received):"No registrado"} · Cambio: ${Number.isFinite(sale.change)?money(sale.change):"No registrado"}</p>
@@ -1193,14 +1201,14 @@ function validBackup(b){
  return true;
 }
 async function restoreBackup(file){
- if(!POS.canImport())return alert("Solo el administrador con el turno de caja puede importar.");
+ if(!POS.canImport())return alert("Solo el administrador puede importar cuando la caja está sincronizada.");
  if(!file)return;
  if(file.size>15000000)return alert("El respaldo es demasiado grande.");
  let backup;try{backup=JSON.parse(await file.text());}catch(e){return alert("No se pudo leer el JSON.");}
  if(!validBackup(backup))return alert("Respaldo inválido o incompatible. No se cambió ningún registro.");
  if(!confirm("¿Reemplazar esta caja de prueba con "+backup.data.sales.length+" ventas del respaldo? Conserva los respaldos anteriores."))return;
- if(!POS.canImport())return alert("Turno no disponible.");
- const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[],cancelledSales:d.cancelledSales||[],pendingOrders:d.pendingOrders||[]};
+ if(!POS.canImport())return alert("Caja no disponible.");
+ const d=backup.data,restored={prices:d.prices,drinkPrices:d.drinkPrices||{},localPrices:d.localPrices||{},sales:d.sales,cashDays:d.cashDays,inventory:d.inventory||{},stockLog:d.stockLog||[],cancelledSales:d.cancelledSales||[],pendingOrders:d.pendingOrders||[]};
  try{POS.write(JSON.stringify(restored));}catch(e){return alert("No se pudo guardar el respaldo. No se reemplazaron los datos.");}
  state=loadState();renderAllCloud();
 }
