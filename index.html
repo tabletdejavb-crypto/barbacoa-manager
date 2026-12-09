@@ -168,6 +168,8 @@ dialog form { display:grid; gap:15px; }
 .history-drink-chip{display:inline-flex;align-items:center;border:1px solid var(--drink-color);border-radius:6px;padding:3px 6px;margin:2px 3px 2px 0;font-size:11px;line-height:1.3;color:var(--text);background:color-mix(in srgb,var(--drink-color) 8%,transparent);white-space:normal}
 .history-drinks{display:flex;flex-wrap:wrap;margin-top:5px}
 .stock-row.drink-accent{border-left:3px solid var(--drink-color);padding-left:7px}
+.meat-heading.drink-accent{color:var(--drink-color);border-left:4px solid var(--drink-color);padding:8px 10px;border-radius:6px;background:color-mix(in srgb,var(--drink-color) 10%,transparent)}
+#saleType.drink-accent{border-color:var(--drink-color);color:var(--drink-color);font-weight:700;background-color:color-mix(in srgb,var(--drink-color) 8%,#20232b)}
 </style>
 </head>
 <body>
@@ -250,9 +252,9 @@ dialog form { display:grid; gap:15px; }
             <strong>Modo rápido · Pedido completo</strong>
             <p>Agrega en cualquier orden surtido, maciza, tacos, refrescos y bebidas. Todo queda en una sola cuenta.</p>
           </div>
-          <h3 class="catalog-heading">Surtido</h3>
+          <h3 class="catalog-heading meat-heading drink-accent" style="--drink-color:#E8C177"><span class="drink-dot" aria-hidden="true"></span>Surtido</h3>
           <div class="product-grid" id="quickSurtidoGrid"></div>
-          <h3 class="catalog-heading">Maciza</h3>
+          <h3 class="catalog-heading meat-heading drink-accent" style="--drink-color:#899BFF"><span class="drink-dot" aria-hidden="true"></span>Maciza</h3>
           <div class="product-grid" id="quickMacizaGrid"></div>
           <details class="drink-fold"><summary>Refrescos y bebidas <span>Ver catálogo</span></summary><div class="drink-fold-body">
           <div class="mode-switch drink-switch" aria-label="Tipo de cliente"><button type="button" class="drink-mode-button active" data-drink-grid="drinkGrid" data-drink-mode="cliente" aria-pressed="true">Cliente</button><button type="button" class="drink-mode-button" data-drink-grid="drinkGrid" data-drink-mode="locatario" aria-pressed="false">Locatario · $20/$25</button></div><div class="product-grid" id="drinkGrid"></div></div></details>
@@ -349,7 +351,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0.4 · Colores de bebidas</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.5 · Colores de barbacoa</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -492,11 +494,13 @@ function renderSummary() {
 function makeProductButtons(containerId, type, targetCart) {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
+  if(containerId==="productGrid")applyDrinkAccent(document.getElementById("saleType"),type);
   Object.entries(productNames).forEach(([key, name]) => {
     const price = state.prices[type][key];
     if (price == null || price === "") return;
     const button = document.createElement("button");
     button.className = "product-button";
+    applyDrinkAccent(button,type);
     button.innerHTML = `<strong>${name}</strong><span>${money(Number(price))}</span><small>Tocar para agregar</small>`;
     button.addEventListener("click", () => {
       if (key === "tacoIndividual") {
@@ -514,11 +518,20 @@ function makeProductButtons(containerId, type, targetCart) {
 }
 
 const drinkColors=Object.freeze({agua500:"#56B6FF",agua1l:"#56B6FF",coca400:"#FF6666",coca500:"#FF6666",coca600:"#FF6666",zero500:"#B8BEC8",zero600:"#B8BEC8",sidral500:"#66BB6A",sidral600:"#66BB6A",yoli500:"#D0EC50",yoli600:"#D0EC50",fresca500:"#4DD0C1",fresca600:"#4DD0C1",fanta500:"#FFAA42",fanta600:"#FFAA42",jamaica500:"#E68BBE",jamaica1l:"#E68BBE",jamaicaEspecial:"#C39AFB",hielo:"#A7F0FC"});
-function getProductColor(id){return Object.prototype.hasOwnProperty.call(drinkColors,id)?drinkColors[id]:null;}
+const meatColors=Object.freeze({surtido:"#E8C177",maciza:"#899BFF"});
+function getProductColor(id){return Object.prototype.hasOwnProperty.call(meatColors,id)?meatColors[id]:Object.prototype.hasOwnProperty.call(drinkColors,id)?drinkColors[id]:null;}
+function itemAccentId(item){
+ if(!item)return null;
+ if(item.category==="drink")return item.productId;
+ if(item.category==="tortilla")return null;
+ if(item.type==="surtido"||item.type==="maciza")return item.type;
+ const match=String(item.name||"").match(/^(surtido|maciza)\s*·/i);
+ return match?match[1].toLowerCase():null;
+}
 function drinkAccentAttr(id){const color=getProductColor(id);return color?' style="--drink-color:'+color+'"':'';}
 function drinkDot(id){return getProductColor(id)?'<span class="drink-dot" aria-hidden="true"'+drinkAccentAttr(id)+'></span>':"";}
 function applyDrinkAccent(node,id){const color=getProductColor(id);if(color){node.classList.add("drink-accent");node.style.setProperty("--drink-color",color);}}
-function historyDrinkChips(items){const groups=new Map();for(const i of items||[]){if(i.category!=="drink"||!getProductColor(i.productId))continue;const key=JSON.stringify([i.productId,i.name,i.price]);const group=groups.get(key)||{item:i,count:0};group.count++;groups.set(key,group);}if(!groups.size)return "";return '<div class="history-drinks">'+[...groups.values()].map(({item,count})=>'<span class="history-drink-chip"'+drinkAccentAttr(item.productId)+'>'+drinkDot(item.productId)+escapeHtml(count+"× "+pendingShortName(item))+'</span>').join("")+'</div>';}
+function historyDrinkChips(items){const groups=new Map();for(const i of items||[]){if(!getProductColor(itemAccentId(i)))continue;const key=JSON.stringify([i.productId,i.name,i.price]);const group=groups.get(key)||{item:i,count:0};group.count++;groups.set(key,group);}if(!groups.size)return "";return '<div class="history-drinks">'+[...groups.values()].map(({item,count})=>'<span class="history-drink-chip"'+drinkAccentAttr(itemAccentId(item))+'>'+drinkDot(itemAccentId(item))+escapeHtml(count+"× "+pendingShortName(item))+'</span>').join("")+'</div>';}
 function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -606,9 +619,9 @@ function renderCart(target) {
   const item=group[0],qty=group.length,taco=item.kind==="individual-taco";
   if(item.pendingOrderId&&!hadDelivered){const h=document.createElement("p");h.className="pending-subheading";h.textContent="BEBIDAS ENTREGADAS · YA INCLUIDAS";list.append(h);hadDelivered=true;}else if(!item.pendingOrderId&&hadDelivered&&!hadNew){const h=document.createElement("p");h.className="pending-subheading";h.textContent="PRODUCTOS AGREGADOS AHORA";list.append(h);hadNew=true;}
   const line=document.createElement("div");line.className="cart-line"+(item.pendingOrderId?" delivered-line":"");
-  if(item.category==="drink")applyDrinkAccent(line,item.productId);
+  const accentId=itemAccentId(item);if(accentId)applyDrinkAccent(line,accentId);
   const description=document.createElement("div");
-  description.innerHTML=`<strong>${item.category==="drink"?drinkDot(item.productId):""}${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
+  description.innerHTML=`<strong>${drinkDot(accentId)}${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
   const controls=document.createElement("div");controls.className="cart-qty";
   const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
   minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
@@ -721,7 +734,7 @@ function renderHistory() {
     const entry = document.createElement("div");
     entry.className = "history-entry";
     const time = new Date(sale.timestamp).toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit"});
-    const names = sale.items.filter(item=>item.category!=="drink"||!getProductColor(item.productId)).map(item => item.name).join(", ");
+    const names = sale.items.filter(item=>!getProductColor(itemAccentId(item))).map(item => item.name).join(", ");
     const modeName = sale.mode === "quick" || sale.mode === "mixed" ? "Rápida" : "Individual";
     const thirdPartyNote = sale.thirdPartyTotal ? ` · Incluye ${money(sale.thirdPartyTotal)} de productos de terceros` : "";
     const cajaCerrada = sale.date!==todayKey() || Boolean(state.cashDays[sale.date]?.closed);
@@ -924,6 +937,7 @@ function renderPriceSettings() {
   Object.keys(state.prices).forEach(type => {
     const heading = document.createElement("h3");
     heading.textContent = typeLabel(type);
+    heading.classList.add("meat-heading");applyDrinkAccent(heading,type);
     heading.style.margin = "8px 0";
     container.appendChild(heading);
     Object.entries(productNames).forEach(([key, name]) => {
