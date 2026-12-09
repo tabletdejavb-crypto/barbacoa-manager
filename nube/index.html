@@ -5,8 +5,8 @@
 <title>Barbacoa Manager · Nube piloto</title><link rel="icon" href="../icon.svg">
 <style>
 :root{color-scheme:dark;--bg:#15171c;--panel:#22252d;--line:#383b45;--gold:#e8c177;--muted:#aeb4c1;--green:#75b995}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f6;font:15px system-ui,sans-serif}main{max-width:580px;margin:auto;padding:24px 16px 40px}h1{font-size:25px;color:var(--gold);margin:6px 0}h2{font-size:19px;margin:0 0 12px}p{line-height:1.55}small,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:15px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold)}label{display:block;margin:14px 0 5px}input,button{font:inherit}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#17191e;color:#fff}button{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#2e333d;color:#f5f5f6;font-weight:700;margin-top:10px;cursor:pointer}button.primary{background:var(--gold);color:#17191e;border-color:var(--gold)}button:disabled{opacity:.5;cursor:wait}a{color:var(--gold)}[hidden]{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{padding:12px;background:#191c22;border-radius:9px}.metric strong{display:block;font-size:clamp(18px,5vw,25px);color:var(--gold);overflow-wrap:anywhere}.status{font-size:13px;padding:10px;border-left:3px solid var(--gold);background:#1c1e24}.pill{display:inline-block;padding:5px 9px;background:#31352f;color:var(--green);border-radius:9px;font-size:12px}.footer{margin-top:20px;font-size:12px}.warning{color:#e8c177}
-#cashFrame{width:100%;height:83vh;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#15171c}select{width:100%;padding:12px;border-radius:8px;background:#17191e;color:white;border:1px solid var(--line)}.member{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.compact{font-size:12px}button.danger{color:#ffaaaa}</style></head><body><main>
-<header><div class="eyebrow">BARBACOA MANAGER · V14.0 BETA</div><h1>Centro de control</h1><p class="muted">Piloto en la nube · independiente de tu caja oficial.</p></header>
+#cashStage{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:var(--bg);height:100%;height:100dvh;overscroll-behavior:none}body.cash-full{overflow:hidden}.cash-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#22252d;border-bottom:1px solid var(--line);flex:none}.cash-toolbar small{font-size:11px;line-height:1.35;min-width:0;overflow-wrap:anywhere}.cash-toolbar button{width:auto;flex:none;font-size:11px;padding:7px 9px;margin:0;color:var(--gold)}#cashFrame{width:100%;flex:1;min-height:0;display:block;border:0;margin:0;background:var(--bg)}select{width:100%;padding:12px;border-radius:8px;background:#17191e;color:white;border:1px solid var(--line)}.member{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.compact{font-size:12px}button.danger{color:#ffaaaa}</style></head><body><main>
+<header><div class="eyebrow">BARBACOA MANAGER · V14.0.1 BETA</div><h1>Centro de control</h1><p class="muted">Piloto en la nube · independiente de tu caja oficial.</p></header>
 <p id="status" class="status" role="status" aria-live="polite">Inicia sesión con tu cuenta personal.</p>
 <section class="panel" id="login"><h2>Acceso al negocio</h2><form id="loginForm">
 <label for="email">Correo electrónico</label><input id="email" type="email" required autocomplete="email" maxlength="254">
@@ -15,9 +15,10 @@
 <p class="muted">Crea una contraseña propia para Barbacoa Manager. No uses tu contraseña de Google ni la compartas. Registrarte no otorga acceso al negocio hasta que el administrador autorice tu cuenta.</p></section>
 <section id="account" class="panel" hidden><h2>Tu cuenta</h2><p id="emailDisplay"></p><p id="roleDisplay" class="pill"></p><button type="button" id="signOut">Cerrar sesión</button></section>
 <section id="dashboard" class="panel" hidden><div class="eyebrow">CONSULTA DE CAJA</div><h2 id="workspace"></h2><p id="date" class="muted"></p><div class="grid"><div class="metric"><small>Ventas propias</small><strong id="own">—</strong></div><div class="metric"><small>Total cobrado</small><strong id="total">—</strong></div><div class="metric"><small>Operaciones</small><strong id="count">—</strong></div><div class="metric"><small>Efectivo esperado</small><strong id="cash">—</strong></div></div><p class="muted" id="revision"></p><p id="box"></p><button type="button" id="refresh">Actualizar consulta</button><p class="warning">Beta: prueba con datos ficticios antes de utilizarla para cobrar. Solo una persona registra a la vez.</p></section>
-<section id="cashControl" class="panel" hidden><h2>Caja compartida</h2><p id="syncState" class="status" aria-live="polite"></p><button id="openCash" class="primary">Abrir caja en la nube</button><button id="closeCash" hidden>Cerrar vista de caja</button><button id="retrySync" hidden>Reintentar sincronización</button><button id="exportLocal" hidden>Descargar copia local</button><button id="exportCloud">Descargar respaldo de la nube</button><iframe id="cashFrame" title="Caja compartida" hidden></iframe></section>
+<section id="cashControl" class="panel" hidden><h2>Caja compartida</h2><p id="syncState" class="status" aria-live="polite"></p><button id="openCash" class="primary">Abrir caja en la nube</button><button id="closeCash" hidden>Cerrar vista de caja</button><button id="retrySync" hidden>Reintentar sincronización</button><button id="exportLocal" hidden>Descargar copia local</button><button id="exportCloud">Descargar respaldo de la nube</button></section>
 <section id="adminControl" class="panel" hidden><h2>Personal y acceso temporal</h2><p class="muted">La persona debe crear y confirmar su propia cuenta. Autorizarla no le entrega la caja hasta que pulses Asignar caja.</p><label for="staffEmail">Correo de la persona</label><input id="staffEmail" type="email" autocomplete="off"><label for="hours">Duración</label><select id="hours"><option value="8">8 horas</option><option value="24" selected>24 horas</option><option value="48">48 horas</option><option value="168">7 días</option></select><button id="grantStaff">Autorizar temporalmente</button><button id="assignStaff">Asignar caja</button><button id="takeCash">Recuperar caja para mí</button><button id="revokeStaff" class="danger">Retirar acceso</button><button id="listStaff">Consultar personal</button><p id="adminStatus" class="muted" role="status"></p><div id="staffList"></div><p class="compact muted">La persona autorizada como cajera puede modificar la copia completa de caja, incluidos precios e inventario. Los permisos detallados por función aún no están disponibles. El permiso expirado impide nuevas consultas y guardados, no elimina las copias previamente descargadas.</p></section>
 <p class="footer"><a href="../">Volver a la aplicación oficial</a> · Tu caja local no se ha modificado.</p></main>
+<div id="cashStage" hidden><div class="cash-toolbar"><small id="cashLiveStatus" role="status" aria-live="polite">Caja en la nube</small><button type="button" id="backControl">Centro de control</button></div><iframe id="cashFrame" title="Punto de venta" hidden></iframe></div>
 <script>
 "use strict";
 const URL_BASE="https://uiaovsyeuhtypdvzjdkp.supabase.co", PUBLIC_KEY="sb_publishable_llhe6Q9esmQGZ_W07GPh3w_YKcd2KAS";
@@ -46,7 +47,7 @@ function setLoginBusy(v){loginBusy=v;el("signIn").disabled=v;el("signUp").disabl
 function authError(e){if(e.code==="email_not_confirmed")return "Confirma tu correo antes de iniciar sesión.";if(e.code==="invalid_credentials")return "Correo o contraseña incorrectos.";if(e.code==="over_email_send_rate_limit"||e.status===429)return "Límite temporal de intentos o correos. Intenta más tarde.";return "No se completó el acceso: "+String(e.message||"error de conexión").slice(0,200);}
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(loginBusy)return;setLoginBusy(true);const email=el("email").value.trim(),password=el("pass").value;el("pass").value="";try{showSession(await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}}));}catch(e){message(authError(e));}finally{setLoginBusy(false);}});
 el("signUp").addEventListener("click",async()=>{if(loginBusy||!el("loginForm").reportValidity())return;setLoginBusy(true);const email=el("email").value.trim(),password=el("pass").value;el("pass").value="";try{const r=await api("/auth/v1/signup",{method:"POST",body:{email,password}});if(r?.access_token)showSession(r);else message("Solicitud de registro enviada. Revisa tu correo y confirma tu cuenta. Después regresa a esta página e inicia sesión. Si el enlace abre una página local que no carga, regresa aquí y prueba iniciar sesión.");}catch(e){message(authError(e));}finally{setLoginBusy(false);}});
-el("signOut").addEventListener("click",async()=>{if(record?.dirty&&!confirm("Hay cambios pendientes guardados en este navegador. Descarga la copia local antes de cerrar. ¿Cerrar de todos modos?"))return;const old=session;loggedOut("Sesión cerrada en esta página.");if(old)try{await api("/auth/v1/logout?scope=local",{method:"POST",token:old.token});}catch{message("Sesión local cerrada. No se pudo confirmar el cierre remoto.");}});
+el("signOut").addEventListener("click",async()=>{if(hasDraft()){alert("Termina o vacía las cuentas sin cobrar antes de cerrar sesión.");return;}if(record?.dirty&&!confirm("Hay cambios pendientes guardados en este navegador. Descarga la copia local antes de cerrar. ¿Cerrar de todos modos?"))return;const old=session;loggedOut("Sesión cerrada en esta página.");if(old)try{await api("/auth/v1/logout?scope=local",{method:"POST",token:old.token});}catch{message("Sesión local cerrada. No se pudo confirmar el cierre remoto.");}});
 function showSummary(w,s,m){
  el("workspace").textContent=w.name;const today=fmtDate(),d=s.data;
  el("date").textContent="Jornada "+today;
@@ -94,10 +95,22 @@ function prepareRecord(){
 function store(next){const serialized=JSON.stringify(next);localStorage.setItem(key,serialized);record=next;}
 function seedRecord(){store({base:Number(remote.revision),raw:remote.data===null?null:JSON.stringify(remote.data),version:0,dirty:false,pending:null});}
 function markConflict(t){blocked=true;stopCash();el("syncState").textContent=t+" Descarga la copia local y no continúes cobrando en esta versión.";updateControls();}
+function setCashScreen(show){
+ const visible=Boolean(show&&active);
+ el("cashStage").hidden=!visible;
+ document.body.classList.toggle("cash-full",visible);
+ document.querySelector("main").inert=visible;
+ if(!visible&&active){el("cashControl").scrollIntoView({block:"start"});}
+ updateControls();
+}
+function hasDraft(){
+ try{return Boolean(active&&el("cashFrame").contentWindow?.BMHasDraft?.());}catch{return true;}
+}
 function updateControls(){
  el("cashControl").hidden=false;el("adminControl").hidden=!(member?.role==="admin"&&accessVerified);
- el("openCash").hidden=active||!isWriter()||!accessVerified||blocked;
- el("closeCash").hidden=!active;el("retrySync").hidden=!active||!record?.dirty;
+ el("openCash").hidden=active?!el("cashStage").hidden:(!isWriter()||!accessVerified||blocked);
+ el("openCash").textContent=active?"Volver al punto de venta":"Abrir caja en la nube";
+ el("closeCash").hidden=!active;el("closeCash").textContent="Cerrar vista de caja (para cambiar encargado)";el("retrySync").hidden=!active||!record?.dirty;
  el("exportLocal").hidden=!record?.raw;el("exportCloud").disabled=!remote?.data||!accessVerified;
  if(blocked){el("syncState").textContent="Conflicto o copia local ilegible. No se sobrescribirá la nube. Conserva el respaldo local.";return;}
  if(record?.dirty){el("syncState").textContent="Cambios pendientes de sincronizar · guardados en este navegador.";}
@@ -106,12 +119,14 @@ function updateControls(){
 }
 function stopCash(){
  active=false;
+ el("cashStage").hidden=true;document.body.classList.remove("cash-full");document.querySelector("main").inert=false;
  const frame=el("cashFrame");frame.hidden=true;frame.removeAttribute("src");
  if(lockRelease){const release=lockRelease;lockRelease=null;release();}
  el("closeCash").hidden=true;el("retrySync").hidden=true;
 }
 el("openCash").onclick=async()=>{
- if(active||busy||blocked||!accessVerified||!isWriter())return;
+ if(active&&!blocked){setCashScreen(true);return;}
+ if(busy||blocked||!accessVerified||!isWriter())return;
  if(!navigator.locks){message("Este navegador no admite el bloqueo de caja. Usa Chrome actualizado.");return;}
  const expectedKey=key;
  el("openCash").disabled=true;
@@ -124,8 +139,8 @@ el("openCash").onclick=async()=>{
   if(!record||!record.dirty)seedRecord();
   else if(!compatible()) {markConflict("La nube cambió desde tu última copia.");return;}}
   catch{markConflict("No se pudo preparar la copia local.");return;}
-  active=true;el("cashFrame").src="./caja.html";el("cashFrame").hidden=false;updateControls();refresh();
-  await new Promise(resolve=>{lockRelease=resolve;});
+  active=true;const hold=new Promise(resolve=>{lockRelease=resolve;});el("cashFrame").src="./caja.html?v=14.0.1";el("cashFrame").hidden=false;el("openCash").disabled=false;setCashScreen(true);refresh();
+  await hold;
  });
  }catch(e){message("No se pudo abrir la caja de forma segura.");}finally{el("openCash").disabled=false;}
 };
@@ -163,9 +178,12 @@ window.BM={
   el("syncState").textContent="Guardado localmente · pendiente de sincronizar.";refresh();
  },
  canImport:()=>active&&!blocked&&isWriter()&&member.role==="admin"&&record.base===0&&!record.dirty&&record.raw===null,
+ showControl:()=>{if(active)setCashScreen(false);},
  ping:()=>refresh()
 };
-el("closeCash").onclick=()=>{if(record?.dirty){message("Todavía hay cambios pendientes. Sincroniza o descarga la copia local antes de cerrar.");return;}stopCash();updateControls();};
+el("backControl").onclick=()=>setCashScreen(false);
+new MutationObserver(()=>{el("cashLiveStatus").textContent=el("syncState").textContent;}).observe(el("syncState"),{childList:true,characterData:true,subtree:true});
+el("closeCash").onclick=()=>{if(hasDraft()){message("Termina o vacía las cuentas sin cobrar antes de cerrar la vista.");alert("Hay una cuenta o corrección en curso. Vuelve al punto de venta antes de cerrar.");return;}if(record?.dirty){message("Todavía hay cambios pendientes. Sincroniza o descarga la copia local antes de cerrar.");return;}stopCash();updateControls();};
 el("retrySync").onclick=refresh;
 function download(raw,suffix){
  if(!raw)return;const data=JSON.parse(raw);const b=new Blob([JSON.stringify({app:"Barbacoa Manager",version:13,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
