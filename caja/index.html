@@ -173,7 +173,7 @@ dialog form { display:grid; gap:15px; }
 #posLogin,#posBar{width:min(100% - 28px,760px);margin:16px auto}#posLogin{max-width:430px;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--surface-2)}#posLogin input{width:100%;margin:6px 0 14px}#posLogin label{display:block}#posLogin h1{font-size:29px}#posBar{font-size:13px;background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:12px}#posBar .posButtons{display:flex;gap:6px;flex-wrap:wrap}#posBar button{font-size:12px;min-height:36px;padding:7px 10px;flex:1}#posStatus{display:block;margin:8px 0;overflow-wrap:anywhere}#posLogin[hidden],#posBar[hidden],.app-shell[hidden]{display:none!important}body.pos-viewer .floating-account{display:none!important}body.pos-viewer .view button:not([data-view]){opacity:.45}body.pos-viewer dialog{display:none!important}</style>
 </head>
 <body>
-<section id="posLogin"><p class="eyebrow">BARBACOA MANAGER · MULTICAJERO BETA</p><h1>Barbacoa <span>Manager</span></h1><p>Acceso personal al punto de venta.</p><form id="posLoginForm"><label for="posAlias">Usuario</label><input id="posAlias" required autocomplete="username" maxlength="24" placeholder="JAVB"><label for="posPin">PIN</label><input id="posPin" type="password" inputmode="numeric" autocomplete="current-password" required pattern="[0-9]{6,12}" maxlength="12"><button class="primary-button" type="submit" id="posEnter">Iniciar sesión</button></form><p id="posLoginStatus" role="status">Tres intentos incorrectos bloquean tu usuario.</p><p><a href="../">Volver a la caja original sin nube</a></p></section>
+<section id="posLogin"><p class="eyebrow">BARBACOA MANAGER · MULTICAJERO 14.1.1</p><h1>Barbacoa <span>Manager</span></h1><p>Acceso personal al punto de venta.</p><form id="posLoginForm"><label for="posAlias">Usuario</label><input id="posAlias" required autocomplete="username" maxlength="24" placeholder="JAVB"><label for="posPin">PIN</label><input id="posPin" type="password" inputmode="numeric" autocomplete="current-password" required pattern="[0-9]{6,12}" maxlength="12"><button class="primary-button" type="submit" id="posEnter">Iniciar sesión</button></form><p id="posLoginStatus" role="status">Tres intentos incorrectos bloquean tu usuario.</p><p><a href="../">Volver a la caja original sin nube</a></p></section>
 <section id="posBar" hidden><strong id="posWho"></strong><small id="posStatus" role="status">Conectando…</small><div class="posButtons"><button class="secondary-button" id="posClaim" hidden>Tomar caja</button><button class="secondary-button" id="posRelease" hidden>Entregar caja</button><button class="secondary-button" id="posRecover" hidden>Liberar turno (admin)</button><button class="secondary-button" id="posBackup" hidden>Respaldo</button><button class="secondary-button" id="posExit">Salir</button></div></section>
   <div class="app-shell" hidden>
     <header class="topbar">
@@ -343,7 +343,7 @@ dialog form { display:grid; gap:15px; }
           Los precios que todavía no conoces quedan pendientes. Puedes modificarlos aquí cuando los confirmes.
         </div>
         <div id="priceSettings" class="panel"></div>
-        <button class="primary-button" id="savePricesButton">Guardar precios</button><div class="panel reset-panel"><h3>Reinicio excepcional del historial</h3><p>Para comenzar de cero: elimina todas las ventas, cancelaciones, cortes, gastos, retiros y movimientos históricos de inventario de este dispositivo. Conserva precios y existencias actuales de bodega y refrigerador. No crea una cancelación por cada venta. Descarga un respaldo en Caja y conserva los registros reales antes de continuar. Esta acción no puede deshacerse sin un respaldo.</p><button class="secondary-button" id="resetRecordsButton" type="button">Borrar historial con PIN</button><small>El PIN es una confirmación local; no protege contra acceso al código o al almacenamiento del navegador.</small></div>
+        <button class="primary-button" id="savePricesButton">Guardar precios</button><div class="panel reset-panel"><h3>Reinicio excepcional del historial</h3><p>Para comenzar de cero: elimina todas las ventas, cancelaciones, cortes, gastos, retiros y movimientos históricos de inventario de la caja compartida. Conserva precios y existencias actuales de bodega y refrigerador. No crea una cancelación por cada venta. Descarga un respaldo en Caja y conserva los registros reales antes de continuar. Esta acción no puede deshacerse sin un respaldo.</p><button class="secondary-button" id="resetRecordsButton" type="button">Borrar historial con PIN</button><small>Solo el administrador puede reiniciar en el servidor. El PIN anterior es una confirmación adicional local; no es una contraseña del servidor.</small></div>
 <dialog id="resetHistoryDialog"><form id="resetHistoryForm"><div class="dialog-heading"><h2>Borrar historial</h2><button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">✕</button></div><p>Se eliminarán todas las jornadas y estadísticas de este dispositivo, incluso las archivadas. Los precios y las existencias actuales se conservarán.</p><label>PIN de reinicio<input id="resetHistoryPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label><p id="resetHistoryError" role="alert" class="restore-note"></p><button class="secondary-button" id="resetHistoryConfirm" type="submit">Verificar PIN y continuar</button></form></dialog>
       </section>
 <section id="inventoryView" class="view"><div class="section-heading"><div><p class="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Inventario de bebidas</h2></div></div>
@@ -353,7 +353,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v14.1 · Multicajero BETA</span></footer>
+    <footer>Barbacoa Manager <span>· v14.1.1 · Multicajero BETA</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -411,10 +411,10 @@ const POS=(()=>{
  if(r.status!=="ok"){halt("Acceso bloqueado, revocado o vencido. Guarda la copia local y sal.");return;}
  verified=true;remote=r;
  if(record?.dirty){
- if(!record.pending){store({...record,pending:{id:crypto.randomUUID(),expected:record.base,version:record.version,raw:record.raw}});}
+ if(!record.pending){store({...record,pending:{id:crypto.randomUUID(),expected:record.base,version:record.version,raw:record.raw,action:record.action||"save"}});}
  const p=record.pending;
  if(p.raw!==record.raw||p.version!==record.version){halt("Hay cambios antiguos sin confirmar. Descarga el respaldo local antes de continuar.");return;}
- const save=await call("save",p.expected,p.id,JSON.parse(p.raw));if(session!==current)return;
+ const save=await call(p.action==="reset"?"reset":"save",p.expected,p.id,JSON.parse(p.raw));if(session!==current)return;
  if(save.status!=="saved"){halt(save.status==="stock_conflict"?"Inventario insuficiente por otro cobro. Conserva el respaldo; revisa la operación.":save.status==="cash_closed"?"La caja no está abierta. Conserva el respaldo y revisa la operación.":"Conflicto o cambio no confirmado. Descarga la copia local; no se reemplazó la nube.");return;}
  const latest=await call("read");if(session!==current)return;
  if(latest.status!=="ok"||Number(latest.revision)<Number(save.revision)){halt("No se pudo confirmar la última revisión. Conserva el respaldo.");return;}
@@ -436,13 +436,14 @@ const POS=(()=>{
  el("posLoginForm").addEventListener("submit",enter);el("posBackup").onclick=backup;
  el("posExit").onclick=async()=>{if(window.posUI?.hasDraft()||record?.dirty){if(!blocked){alert("Termina las cuentas y sincroniza antes de salir.");return;}if(!confirm("Descarga el respaldo antes de salir. ¿Cerrar de todos modos?"))return;}try{await call("logout");}catch{}location.reload();};
  setInterval(()=>{if(!document.hidden)sync();},3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});window.addEventListener("online",sync);
- return {read(){return record?.raw??null;},write(raw){
- if(record?.raw===raw)return;
+ return {read(){return record?.raw??null;},write(raw,action="save"){
+ if(action==="reset"&&session?.role!=="admin")throw Error("Solo administrador");
+ if(record?.raw===raw&&action!=="reset")return;
  if(!writable())throw Error("Caja esperando confirmación");
  if(raw.length>1200000)throw Error("Copia demasiado grande");
- try{store({...record,raw,version:record.version+1,dirty:true,pending:null});}catch(e){halt("No se pudo guardar localmente. Detén los cobros.");throw e;}
+ try{store({...record,raw,version:record.version+1,dirty:true,pending:null,action});}catch(e){halt("No se pudo guardar localmente. Detén los cobros.");throw e;}
  mode();sync();
- },canImport(){return writable()&&session.role==="admin";},alias(){return session?.alias||"";}};
+ },isAdmin(){return session?.role==="admin";},canImport(){return writable()&&session.role==="admin";},alias(){return session?.alias||"";}};
 })();
 
 function initializeOriginal(){
@@ -824,9 +825,9 @@ async function validResetPin(pin){
  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")==="9baed8fceea6e36d36670d72429d909547165efc038c293a14a41ef2edf83141";
 }
 function hasOpenWork(){return state.pendingOrders.length||cart.length||quickCart.length||drafts.size;}
-document.getElementById("resetRecordsButton").disabled=true;
+document.getElementById("resetRecordsButton").disabled=!POS.isAdmin();
 document.getElementById("resetRecordsButton").addEventListener("click",()=>{
- return alert("Reinicio desactivado en caja compartida.");
+ if(!POS.isAdmin())return alert("Solo el administrador puede reiniciar el historial.");
  if(hasOpenWork())return alert("Termina las cuentas, correcciones y bebidas pendientes antes de reiniciar.");
  document.getElementById("resetHistoryForm").reset();document.getElementById("resetHistoryError").textContent="";
  document.getElementById("resetHistoryDialog").showModal();
@@ -837,12 +838,15 @@ document.getElementById("resetHistoryForm").addEventListener("submit",async even
  if(button.disabled)return;button.disabled=true;
  const pin=input.value;input.value="";
  try{
+  if(!POS.canImport()){err.textContent="Solo el administrador con conexión y datos sincronizados puede reiniciar.";return;}
   if(!await validResetPin(pin)){err.textContent="PIN incorrecto o verificación no disponible.";return;}
   if(!dialog.open)return;
   if(hasOpenWork()){err.textContent="Resuelve primero las cuentas pendientes.";return;}
   if(!confirm("¿Eliminar definitivamente "+state.sales.length+" ventas, todos los cortes, gastos, cancelaciones y movimientos históricos? Se conservarán las existencias y precios. Guarda antes un respaldo y cierra otras pestañas. Esta acción no es reversible sin respaldo."))return;
-  POS.write(JSON.stringify(cleanHistoryState(state)));
-  location.reload();
+  if(!POS.canImport()||hasOpenWork())return;
+  POS.write(JSON.stringify(cleanHistoryState(state)),"reset");
+  dialog.close();
+  alert("Reinicio enviado. Espera a que aparezca Sincronizado.");
  }catch(e){err.textContent="No se pudo reiniciar el historial. Comprueba el almacenamiento.";}
  finally{button.disabled=false;}
 });
@@ -1377,8 +1381,11 @@ document.querySelector("#reopenCashButton").addEventListener("click", () => {
   });
   day.closed = false;
   day.counted = null;
+  delete day.closedAt;delete day.countMode;
  delete day.cutExpected;delete day.cutDifference;delete day.cutOwner;
  document.querySelector("#closingOwnerInput").value="0";
+ document.querySelector("#cashCountedInput").value="";
+ document.querySelector("#cashCountMode").value="complete";
  day.reopenedAt = new Date().toISOString();
   persist();
   document.querySelector("#cashCountedInput").value = "";
@@ -1446,7 +1453,7 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => {
 for(const target of [cart,quickCart]) { const [input]=paymentNodes(target); input.addEventListener("input",()=>updatePayment(target)); const prefix=target===quickCart?"quick":"cart"; document.getElementById(prefix+"Exact").onclick=()=>{input.value=calculateCartTotal(target).toFixed(2);updatePayment(target);}; document.querySelectorAll(`[data-pay="${prefix}"]`).forEach(b=>b.onclick=()=>{input.value=b.dataset.amount;updatePayment(target);}); }
 
 function renderAllCloud(){renderSummary();renderHistory();renderCash();renderInventory();renderStats();renderRecentSale();renderPending();renderPriceSettings();renderCashClosings();makeProductButtons("productGrid",document.getElementById("saleType").value,cart);makeProductButtons("quickSurtidoGrid","surtido",quickCart);makeProductButtons("quickMacizaGrid","maciza",quickCart);makeDrinkButtons("drinkGrid",quickCart);makeDrinkButtons("individualDrinkGrid",cart);renderCart(cart);renderCart(quickCart);}
-window.posUI={refresh(){state=loadState();renderAllCloud();},hasDraft(){return Boolean(cart.length||quickCart.length||drafts.size);},backup(){return JSON.stringify(state);}};
+window.posUI={refresh(){const old=state.cashDays[todayKey()];state=loadState();const next=state.cashDays[todayKey()];if((old?.closed&&!next?.closed)||!next){document.getElementById("cashCountedInput").value="";document.getElementById("closingOwnerInput").value="0";document.getElementById("cashCountMode").value="complete";}renderAllCloud();},hasDraft(){return Boolean(cart.length||quickCart.length||drafts.size);},backup(){return JSON.stringify(state);}};
 }
 </script>
 
