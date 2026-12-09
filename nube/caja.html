@@ -171,6 +171,7 @@ dialog form { display:grid; gap:15px; }
 .stock-row.drink-accent{border-left:3px solid var(--drink-color);padding-left:7px}
 .meat-heading.drink-accent{color:var(--drink-color);border-left:4px solid var(--drink-color);padding:8px 10px;border-radius:6px;background:color-mix(in srgb,var(--drink-color) 10%,transparent)}
 #saleType.drink-accent{border-color:var(--drink-color);color:var(--drink-color);font-weight:700;background-color:color-mix(in srgb,var(--drink-color) 8%,#20232b)}
+.tabs .cloud-control-tab{flex:1 1 100%;color:var(--accent);border:1px solid var(--accent-dark);background:var(--surface-2);font-weight:750;margin-top:3px;min-height:42px}
 </style>
 </head>
 <body>
@@ -202,6 +203,7 @@ dialog form { display:grid; gap:15px; }
         <button class="tab" data-view="cashView">Caja</button>
         <button class="tab" data-view="historyView">Historial</button>
         <button class="tab" data-view="settingsView">Precios</button><button class="tab" data-view="inventoryView">Inventario</button><button class="tab" data-view="statsView">Estadísticas</button>
+        <button class="tab cloud-control-tab" id="cloudControlTab" type="button">Centro de control</button>
       </nav>
 
       <section id="salesView" class="view active"><div id="recentSale" class="panel hidden recent-sale" aria-live="polite"><strong id="recentSaleText"></strong><div class="recent-actions"><button type="button" class="secondary-button" id="undoRecent">Deshacer cobro</button><button type="button" class="secondary-button" id="editRecent">Corregir cuenta</button></div><small>No devuelve efectivo físicamente. Verifica el dinero con el cliente.</small></div>
@@ -352,7 +354,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v14.0 BETA · Caja nube de prueba</span></footer>
+    <footer>Barbacoa Manager <span>· v14.0.1 BETA · Caja nube de prueba</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -1167,7 +1169,9 @@ function switchView(viewId) {
 }
 
 document.querySelector("#todayLabel").textContent = new Date().toLocaleDateString("es-MX", { weekday:"short", day:"numeric", month:"short" });
-document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+document.querySelectorAll(".tab[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+document.getElementById("cloudControlTab").onclick=()=>{if(typeof cloudBridge.showControl==="function")cloudBridge.showControl();else alert("Actualiza el Centro de control cuando termines de cobrar.");};
+window.BMHasDraft=()=>Boolean(cart.length||quickCart.length||drafts.size);
 document.querySelectorAll(".mode-button").forEach(button => button.addEventListener("click", () => switchMode(button.dataset.mode)));
 
 document.querySelectorAll("[data-drink-mode]").forEach(button=>button.addEventListener("click",()=>{
