@@ -194,7 +194,7 @@ async function api(path,options={}){if(path.startsWith("/rest/v1/bm_members"))re
 const controlViews=new Set(["summary","cuts","finance","production","supplies","users","access","backup","account","stats","inventory","insights","forecast","payroll"]);
 
 const BM_GLASS=["coca500","yoli500","sidral500","fresca500","fanta500"];
-const BM_PACKS={agua500:[24,null],agua1l:[12,null],coca400:[12,226],coca500:[24,328],coca600:[24,472],zero500:[24,null],zero600:[12,224],sidral500:[24,328],sidral600:[12,205],yoli500:[24,328],yoli600:[12,205],fresca500:[24,328],fresca600:[12,205],fanta500:[24,328],fanta600:[12,205],mix500:[24,328]};
+const BM_PACKS={agua500:[24,null],agua1l:[12,60],coca400:[12,226],coca500:[24,328],coca600:[24,472],zero500:[24,null],zero600:[12,224],sidral500:[24,328],sidral600:[12,205],yoli500:[24,328],yoli600:[12,205],fresca500:[24,328],fresca600:[12,205],fanta500:[24,328],fanta600:[12,205],mix500:[24,328]};
 function bmGlassCount(data){
  let empty=null,out=0,late=0,baseline="",recent=0;
  for(const m of data?.stockLog||[]){
