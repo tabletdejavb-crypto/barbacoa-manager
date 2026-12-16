@@ -191,7 +191,7 @@ dialog form { display:grid; gap:15px; }
 .bm-top-tools{display:flex;align-items:center;gap:8px}.bm-top-tools .bm-privacy-toggle{width:42px;flex:none}.sale-mode-sticky{display:flex;align-items:stretch;gap:5px}.sale-mode-sticky>.mode-switch{flex:1;min-width:0;width:auto}.sale-mode-sticky>.bm-privacy-toggle{flex:0 0 42px;min-width:42px;padding:3px}.sale-mode-sticky .mode-button{font-size:12px}
 .bm-sales-hidden,.bm-private-cover{display:none}.bm-private .bm-sales-hidden{display:block}.bm-private #salesTotal,.bm-private #salesCount,.bm-private #posReceipt,.bm-private #posQueueList,.bm-private #recentSaleText{display:none!important}
 .bm-private #recentSale:before{content:"Último cobro registrado";display:block;font-weight:700}
-.bm-private #individualDrinkGrid .product-button small,.bm-private #drinkGrid .product-button small,.bm-private #ultraDrinkGrid .product-button small{display:none}
+/* Las existencias del refrigerador son información operativa, visible también en modo privado. */
 .bm-private .app-shell main:has(.view.active:not(#salesView))>.bm-private-cover{display:block;padding:16px}
 .bm-private .app-shell main>.view.active:not(#salesView){display:none!important}
 .bm-private-cover .bm-privacy-toggle{width:100%;margin-top:8px}
