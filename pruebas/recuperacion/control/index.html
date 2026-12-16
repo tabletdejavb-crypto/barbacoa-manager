@@ -126,7 +126,7 @@ main[data-view]:not([data-view="payroll"]) #payrollPane{display:none}
 "use strict";
 
 const LAB_KEY="bm-lab-replica-v9:state",LAB_WS="laboratorio-v9";
-function labRead(){const raw=localStorage.getItem(LAB_KEY);return raw?JSON.parse(raw):{revision:0,data:null,updated_at:null};}
+function labRead(){const raw=localStorage.getItem(LAB_KEY);return raw?JSON.parse(raw):{revision:0,data:{prices:{},drinkPrices:{},localPrices:{},sales:[],cashDays:{},inventory:{},stockLog:[],cancelledSales:[],pendingOrders:[]},updated_at:null};}
 function labWrite(data,revision){const old=labRead();if(old.revision!==revision)throw Error("La otra copia cambió. Actualiza y repite.");const next={revision:revision+1,data,updated_at:new Date().toISOString()};localStorage.setItem(LAB_KEY,JSON.stringify(next));return next;}
 const labMoney=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(n);
 const labDate=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -489,7 +489,7 @@ function hideData(){accessVerified=false;workspace=null;remote=null;member=null;
 function loggedOut(t){setControlView("summary",false);session=null;hideData();el("account").hidden=true;el("emailDisplay").textContent="";el("roleDisplay").textContent="";el("login").hidden=false;message(t);}
 function showSession(s){if(!s?.access_token||!s?.user?.id)throw Error("Sesión no válida");session={token:s.access_token,refresh:s.refresh_token,expires:Date.now()+Number(s.expires_in||3600)*1000,user:s.user};el("login").hidden=true;el("account").hidden=false;el("emailDisplay").textContent=s.user.email||"Cuenta personal";el("roleDisplay").textContent="Verificando permisos";refresh();}
 el("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(loginBusy)return;loginBusy=true;el("signIn").disabled=true;const email=el("email").value.trim(),password=el("pass").value;el("pass").value="";try{showSession(await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}}));}catch(e){message("No se completó el acceso. Verifica tu cuenta y contraseña.");}finally{loginBusy=false;el("signIn").disabled=false;}});
-el("signOut").onclick=async()=>{const old=session;loggedOut("Sesión cerrada.");if(old)try{await api("/auth/v1/logout?scope=local",{method:"POST",token:old.token});}catch{message("Sesión local cerrada. No se pudo confirmar el cierre remoto.");}};
+el("signOut").onclick=()=>location.assign("../");
 function cutAlert(mode,diff){if(typeof diff!=="number"||!Number.isFinite(diff))return {label:"Sin diferencia registrada",tone:"neutral"};if(mode==="partial"&&diff<=0)return {label:"Conteo por verificar",tone:"neutral"};const a=Math.abs(diff),level=a<=20?["Normal","normal"]:a<=100?["Variación menor","minor"]:a<=300?["Requiere revisión","review"]:["Alerta crítica","critical"];return {label:level[0]+(mode==="partial"?" · sobrante observado (parcial)":""),tone:level[1]};}
 function cutNotesOf(cut){return Array.isArray(cut?.cutNotes)?cut.cutNotes.filter(n=>n&&typeof n.text==="string"&&n.text.trim()).slice(-50):[];}
 
