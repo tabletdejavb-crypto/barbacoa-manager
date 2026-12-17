@@ -347,7 +347,7 @@ dialog form { display:grid; gap:15px; }
             <h3>Registrar movimiento</h3>
             <label>Concepto<input id="cashMovementDescription" maxlength="80" placeholder="Ej. carbón, refrescos, pago de jamaica"></label>
             <label>Importe ($)<input id="cashMovementAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></label>
-            <label>Tipo de movimiento<select id="cashMovementType"><option value="expense">Gasto del negocio</option><option value="salary">Sueldos</option><option value="sister">Entrega a Yoselin</option><option value="thirdParty">Liquidación de dinero de tercero</option><option value="owner">Retiro / entrega a mamá</option></select></label>
+            <label>Tipo de movimiento<select id="cashMovementType"><option value="expense" selected>Gasto del negocio</option><option value="" disabled hidden>Selecciona un tipo de movimiento</option><option value="salary">Sueldos</option><option value="sister">Entrega a Yoselin</option><option value="thirdParty">Liquidación de dinero de tercero</option><option value="owner">Retiro / entrega a mamá</option></select></label>
             <label>¿De dónde salió el dinero?<select id="cashMovementSource"><option value="cash">De la caja</option><option value="external">Dinero externo (no afecta caja)</option></select></label>
             <button class="secondary-button" id="addCashMovementButton">Guardar movimiento</button><button type="button" class="secondary-button" id="importControlExpense">Cargar gasto de BM Control</button>
           </div>
@@ -1567,8 +1567,16 @@ document.querySelector("#cashMovementsList").addEventListener("click", event => 
   persist(); renderCash();
 });
 
+document.querySelector("#cashMovementType").addEventListener("change", (event) => {
+  if(event.target.value!=="salary")return;
+  event.target.value="";
+  if(payrollAuthorized())return bmPayrollOpen();
+  alert("Los sueldos se registran desde Nómina por los responsables autorizados.");
+});
+
 document.querySelector("#addCashMovementButton").addEventListener("click", () => {
- if(document.querySelector("#cashMovementType").value==="salary"||/^\s*(sueldos?|salario|n[oó]mina)\b/i.test(document.querySelector("#cashMovementDescription").value)){if(payrollAuthorized())return bmPayrollOpen();return alert("Los sueldos se registran desde Nómina por los responsables autorizados.");}
+ if(document.querySelector("#cashMovementType").value==="salary"||/^\s*(sueldos?|salario|n[oó]mina)\b/i.test(document.querySelector("#cashMovementDescription").value)){document.querySelector("#cashMovementType").value="";if(payrollAuthorized())return bmPayrollOpen();return alert("Los sueldos se registran desde Nómina por los responsables autorizados.");}
+  if(!["expense","sister","thirdParty","owner"].includes(document.querySelector("#cashMovementType").value))return alert("Selecciona un tipo de movimiento.");
   const description = document.querySelector("#cashMovementDescription").value.trim();
   const amount = Number(document.querySelector("#cashMovementAmount").value);
   if (!description || !Number.isFinite(amount) || amount <= 0) return alert("Completa el concepto y un importe válido.");
