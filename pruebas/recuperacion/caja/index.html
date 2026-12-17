@@ -315,7 +315,7 @@ dialog form { display:grid; gap:15px; }
         <div class="section-heading"><div><p class="eyebrow">CONTROL DEL EFECTIVO</p><h2>Caja y corte diario</h2></div><button class="secondary-button" id="backupDataButton" type="button">Descargar respaldo</button></div><div class="panel cash-form-panel"><button class="secondary-button" type="button" id="restoreBackupButton">Restaurar respaldo JSON</button><input id="restoreBackupInput" class="hidden" type="file" accept=".json,application/json"><p class="restore-note">Restaurar reemplaza los registros actuales. Descarga primero un respaldo nuevo y guárdalo fuera del navegador.</p></div>
         <div id="sisterTodayPanel" class="panel cash-form-panel"><h3>Ventas de Yoselin · Hoy</h3><div id="sisterSummary"></div></div><div id="cashOpenPanel" class="panel">
           <div class="notice"><strong id="openingTitle">Inicio del día</strong><p id="openingNote">Registra cuánto efectivo dejas como fondo inicial. El fondo no cuenta como venta ni ganancia.</p></div>
-          <label>Fondo inicial ($) · billetes y monedas propias<input id="openingCashInput" type="number" min="0" step="0.01" value="7500" inputmode="decimal"></label>
+          <label>Billetes de cambio ($)<input id="openingCashInput" type="number" min="0" step="0.01" placeholder="Ej. 7580" inputmode="decimal"></label><label>Marimba ($)<input id="openingMarimbaInput" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal"></label><label>Monedas sueltas propias ($)<input id="openingLooseInput" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal"></label><p class="notice">Fondo inicial total: <strong id="openingTotalPreview" aria-live="polite">—</strong><br><small>Escribe importes separados, sin duplicar monedas ni incluir dinero ajeno. Si no hay billetes, escribe 0.</small></p>
           <button class="primary-button" id="openCashButton">Abrir caja</button>
         </div>
         <div id="cashFinishedPanel" class="panel hidden"><h3>Jornada terminada ✓</h3><p id="finishedCashNote"></p><p class="notice">Tus ventas, gastos, retiros y movimientos se conservan en Historial. La próxima fecha podrás abrir una caja nueva, con un fondo inicial nuevo. No necesitas reabrir esta jornada.</p><p id="finishedPendingNote"></p><button id="finishedHistoryButton" type="button" class="secondary-button">Consultar jornada archivada</button></div><div id="cashActivePanel" class="hidden">
@@ -994,7 +994,7 @@ function renderCash() {
   openPanel.classList.toggle("hidden", day.opened&&!archived);
   activePanel.classList.toggle("hidden", !day.opened);
   const openingInput=document.getElementById("openingCashInput"),openingButton=document.getElementById("openCashButton");
-  openingInput.disabled=archived;openingButton.disabled=archived;
+  openingInput.disabled=archived;document.getElementById("openingMarimbaInput").disabled=archived;document.getElementById("openingLooseInput").disabled=archived;openingButton.disabled=archived;renderOpeningTotal();
   document.getElementById("openingTitle").textContent=archived?"Caja cerrada · próxima jornada":"Inicio del día";
   document.getElementById("openingNote").textContent=archived?"El corte de hoy está guardado. Podrás introducir un nuevo fondo y abrir caja al comenzar la siguiente fecha.":"Registra cuánto efectivo dejas como fondo inicial. El fondo no cuenta como venta ni ganancia.";
   openingButton.textContent=archived?"Abrir caja · siguiente día":"Abrir caja";
@@ -1481,11 +1481,15 @@ document.querySelector("#backupDataButton").addEventListener("click", () => {
   alert("Respaldo descargado. Guárdalo en un lugar seguro; contiene tus ventas, caja, movimientos y cortes.");
 });
 
+function openingPartsTotal(bills,marimba,loose){if(String(bills).trim()==="")return null;const amounts=[bills,marimba,loose].map(v=>String(v).trim()===""?0:Number(v));if(amounts.some(n=>!Number.isFinite(n)||n<0||!Number.isSafeInteger(Math.round(n*100))||Math.abs(n*100-Math.round(n*100))>0.000001))return null;const total=amounts.reduce((a,n)=>a+Math.round(n*100),0);return Number.isSafeInteger(total)?total/100:null;}
+function readOpeningTotal(){const nodes=["openingCashInput","openingMarimbaInput","openingLooseInput"].map(id=>document.getElementById(id));if(nodes.some(n=>n.validity.badInput||n.validity.rangeUnderflow||n.validity.stepMismatch))return null;return openingPartsTotal(...nodes.map(n=>n.value));}
+function renderOpeningTotal(){const amount=readOpeningTotal();document.getElementById("openingTotalPreview").textContent=amount===null?"—":money(amount);}
+for(const id of ["openingCashInput","openingMarimbaInput","openingLooseInput"])document.getElementById(id).addEventListener("input",renderOpeningTotal);
 document.querySelector("#openCashButton").addEventListener("click", () => {
   if(!POS.hasPermission("cash"))return alert("No tienes permiso de Caja.");
   if(!POS.canGeneral()||POS.hasLocalPending())return alert("Sincroniza las operaciones pendientes antes de abrir caja.");
-  const amount = Number(document.querySelector("#openingCashInput").value);
-  if (!Number.isFinite(amount) || amount < 0) return alert("Escribe un fondo inicial válido.");
+  const amount = readOpeningTotal();
+  if (amount === null) return alert("Escribe los billetes (0 si no hay) y cantidades válidas para las monedas.");
   const day = getTodayCashDay();
   if (day.closed)return alert("El corte de hoy está guardado. Para continuar hoy usa Continuar la misma jornada; una nueva apertura se habilita al cambiar de fecha.");
   if (day.opened) return;
