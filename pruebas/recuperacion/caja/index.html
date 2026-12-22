@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#15171c">
-  <title>BM Caja · Laboratorio 15.0.7</title>
+  <title>BM Caja · Laboratorio 15.0.8</title>
 
   <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <style>
@@ -201,6 +201,7 @@ dialog form { display:grid; gap:15px; }
 .lab-drink-catalog{display:block}.lab-drink-section{margin:14px 0 0}.lab-drink-section:first-child{margin-top:5px}.lab-drink-section h3{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 9px}.lab-drink-section+.lab-drink-section{border-top:1px solid var(--border);padding-top:14px}.lab-drink-sizes{display:flex;gap:6px;margin:0 0 10px}.lab-drink-sizes button{flex:1;min-width:0;padding:10px 5px;font-size:14px;font-weight:700}.lab-drink-sizes button.selected{background:var(--accent);color:#1c1814;border-color:var(--accent)}.lab-drink-empty{grid-column:1/-1;color:var(--muted);font-size:13px;padding:8px 0;margin:0}.lab-drink-grid{margin:0}
 
 .ll-den-color[data-den="coin20"]{--ll-den:#ead490;--ll-den-text:#403411}.ll-edit-tile .ll-tile-add{white-space:normal!important}.ll-edit-tile .ll-tile-add:disabled{opacity:.35}
+.bm-fridge-critical{color:#ff8e8e!important;font-weight:750}
 </style>
 <script>(function(){var hidden=true;try{hidden=localStorage.getItem("bm-lab-replica-v9:privacy")!=="0";}catch(e){}document.documentElement.classList.toggle("bm-private",hidden);})();</script>
 <style>
@@ -702,6 +703,9 @@ const isSoda = p => /^(coca|zero|sidral|yoli|fresca|fanta|sangria|pepsi|jarritos
 const defaultDrinkPrices = Object.fromEntries(drinkProducts.map(product => [product.id, product.price]));
 
 const BM_GLASS=["coca500","yoli500","sidral500","fresca500","fanta500"];
+const BM_FRIDGE_TARGETS=Object.freeze({coca400:[8,3,1],coca500:[42,14,5],coca600:[14,5,2],zero600:[7,3,1],sidral500:[7,3,1],yoli500:[7,3,1],fresca500:[7,3,1],fanta500:[7,3,1],sidral600:[7,3,1],yoli600:[7,3,1],fresca600:[7,3,1],fanta600:[7,3,1],agua1l:[6,2,1],agua500:[7,3,1]});
+function bmFridgeInfo(id,p,price){const t=BM_FRIDGE_TARGETS[id];if(!p)return {label:"Sin conteo inicial",low:false,critical:false,target:t?.[0]??null,need:0,refill:0};if(!t)return {label:"Sin espacio asignado",low:false,critical:false,target:null,need:0,refill:0};const [target,lowLimit,criticalLimit]=t,f=Number(p.fridge)||0,w=Number(p.warehouse)||0,active=Number(price)>0||f+w>0,need=Math.max(0,target-f),low=active&&f<=lowLimit,critical=active&&f<=criticalLimit;return {target,low,critical,need,refill:Math.min(w,need),label:!active?"Sin compra prevista":f===0?"Refri vacío":critical?"Refri crítico":low?"Refri bajo":f>=target?"Refri lleno":"Refri suficiente"};}
+function bmFridgeAction(x){return x.low?(x.refill?"Reponer "+x.refill+" desde bodega"+(x.refill<x.need?" · faltan "+(x.need-x.refill)+" para llenar":""):"Sin bodega · revisar compra"):"";}
 const BM_PACKS={pepsi600:[12,161.5],jarritosPina600:[12,161.5],jarritosTuti600:[12,161.5],squirt600:[12,161.5],agua500:[24,null],agua1l:[12,60],coca400:[12,226],sangria400:[12,114.5],coca500:[24,328],coca600:[24,472],zero500:[24,null],zero600:[12,224],sidral500:[24,328],sidral600:[12,205],yoli500:[24,328],yoli600:[12,205],fresca500:[24,328],fresca600:[12,205],fanta500:[24,328],fanta600:[12,205],mix500:[24,328]};
 function bmGlassCount(data){
  let empty=null,out=0,late=0,baseline="",recent=0;
@@ -859,6 +863,7 @@ function makeDrinkButtons(containerId = "drinkGrid", targetCart = quickCart) {
     const p=document.createElement("p");p.className="lab-drink-empty";p.textContent="Sin bebidas disponibles en esta presentación.";grid.append(p);
   }
   function addProduct(product,grid){
+    if(product.id==="zero500")return;
     if (localMode && (!localEligible(product) || state.drinkPrices[product.id] == null || state.drinkPrices[product.id] === "")) return;
     const price = localMode ? (product.id.endsWith("500") ? 20 : 25) : state.drinkPrices[product.id];
     if(price==null||price===""||!Number.isFinite(Number(price))||Number(price)<=0)return;
@@ -1344,7 +1349,7 @@ function renderPriceSettings() {
   drinksHeading.textContent = "Bebidas y refrescos";
   drinksHeading.style.margin = "22px 0 8px";
   container.appendChild(drinksHeading);
-  drinkProducts.forEach(product => {
+  drinkProducts.filter(p=>p.id!=="zero500").forEach(product => {
     const row = document.createElement("label");
     row.className = "settings-row";
     const text = document.createElement("span");
@@ -1381,7 +1386,7 @@ function renderDayMovements(date){
  const log=state.stockLog.filter(m=>m.date===date);
  panel.innerHTML="<h3>Movimientos de "+escapeHtml(date)+"</h3>"+(day.movements||[]).map(m=>'<div class="stat-line"><span>'+escapeHtml(m.description)+'<small style="display:block">'+escapeHtml(isSalary(m)?"Sueldo":labels[m.type]||m.type)+' · '+(m.source==="cash"?"Caja":"Externo")+'</small></span><strong>'+money(m.amount)+'</strong></div>').join("")+(!day.movements.length?'<p class="empty-state">Sin movimientos de caja.</p>':'')+'<details class="day-records"><summary>Inventario del día ('+log.length+' movimientos)</summary>'+log.map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+'</small></span><span>B '+m.warehouse+' / R '+m.fridge+'</span></div>').join("")+'</details>';
 }
-function availablePendingPrice(p,mode){const base=state.drinkPrices[p.id];if(base==null||base===""||!Number.isFinite(Number(base))||Number(base)<=0)return null;if(mode==="locatario"&&localEligible(p))return p.id.endsWith("500")?20:25;return Number(base);}
+function availablePendingPrice(p,mode){if(p.id==="zero500")return null;const base=state.drinkPrices[p.id];if(base==null||base===""||!Number.isFinite(Number(base))||Number(base)<=0)return null;if(mode==="locatario"&&localEligible(p))return p.id.endsWith("500")?20:25;return Number(base);}
 function combinePending(ids){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return null;
  const orders=ids.map(id=>state.pendingOrders.find(o=>o.id===id));if(orders.some(o=>!o))return null;
@@ -1421,7 +1426,7 @@ function creditReady(){return POS.full()&&POS.canGeneral()&&!POS.hasLocalPending
 function creditCommit(change){const before=JSON.stringify(state);try{change();POS.write(JSON.stringify(state));}catch(e){state=JSON.parse(before);alert("No se pudo guardar. Revisa la conexión y los pendientes de sincronización.");return false;}return true;}
 function creditCatalog(){
  const rows=[];for(const type of ["surtido","maciza"])for(const key of ["tacos","platillo","cuarto","tacoIndividual"]){const price=state.prices[type][key];if(price==null||price===""||!Number.isFinite(Number(price))||Number(price)<=0)continue;const p={name:typeLabel(type)+" · "+productNames[key],price:Number(price),group:type,accent:type};if(key==="tacoIndividual")Object.assign(p,{kind:"individual-taco",type,orderPrice:Number(state.prices[type].tacos)});if(p.kind&&!(p.orderPrice>0))continue;rows.push(p);}
- for(const d of [...drinkProducts,{id:"jamaicaEspecial",name:"Jamaica especial",thirdParty:true}]){const price=state.drinkPrices[d.id];rows.push({name:d.name,price:price!=null&&price!==""&&Number(price)>0?Number(price):null,group:"drinks",accent:d.id,category:"drink",productId:d.id,thirdParty:!!d.thirdParty});}return rows;
+ for(const d of [...drinkProducts.filter(p=>p.id!=="zero500"),{id:"jamaicaEspecial",name:"Jamaica especial",thirdParty:true}]){const price=state.drinkPrices[d.id];rows.push({name:d.name,price:price!=null&&price!==""&&Number(price)>0?Number(price):null,group:"drinks",accent:d.id,category:"drink",productId:d.id,thirdParty:!!d.thirdParty});}return rows;
 }
 const creditBottle='<svg viewBox="0 0 28 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4h8v10l5 9v30q0 4-4 4H9q-4 0-4-4V23l5-9z" fill="currentColor" fill-opacity=".14"/><path d="M9 2h10v5H9z" fill="currentColor"/><rect x="5" y="28" width="18" height="15" rx="1" fill="currentColor" fill-opacity=".55"/></svg>';
 function renderCreditCatalog(){for(const id of ["creditSurtido","creditMaciza","creditDrinks"])creditEl(id).replaceChildren();for(const p of creditCatalog()){const b=document.createElement("button");b.type="button";b.className="product-button";applyDrinkAccent(b,p.accent);const d=document.createElement("div"),name=document.createElement("strong"),price=document.createElement("span"),hint=document.createElement("small");name.textContent=p.group==="drinks"?p.name:p.name.split(" · ").slice(1).join(" · ");price.textContent=p.price==null?"Indicar precio":money(p.price);hint.textContent=p.group==="drinks"?(p.thirdParty?"Producto de tercero":state.inventory[p.productId]?"Refri: "+state.inventory[p.productId].fridge:"Sin conteo inicial"):"Tocar para agregar";d.append(name,price,hint);b.append(d);if(p.group==="drinks"){const shape=document.createElement("span");shape.innerHTML=creditBottle;b.append(shape);}b.onclick=()=>{let v=p.price;if(v===null){const raw=prompt("Precio de "+p.name+" ($)");if(raw===null||!raw.trim())return;v=Number(raw);}if(!Number.isFinite(v)||v<=0||v>1000000||creditMoney(v)/100!==v)return alert("Precio inválido.");creditCart.push({...p,price:v});renderCreditCart();};creditEl(p.group==="surtido"?"creditSurtido":p.group==="maciza"?"creditMaciza":"creditDrinks").append(b);}}
@@ -1503,7 +1508,7 @@ function freeStock(){
  if(!stock||!Number.isSafeInteger(n)||n<1||stock[source]<n)return alert("Verifica la cantidad y existencias.");
  stock[source]-=n;logStock(id,reason,source==="warehouse"?-n:0,source==="fridge"?-n:0);persist();syncStockInputs();
 }
-function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty);}
+function stockCatalog(){return drinkProducts.filter(p=>!p.thirdParty&&p.id!=="zero500");}
 
 function bmEnvLog(label,env){logStock("bm-envases500",label,0,0);state.stockLog.at(-1).env=env;}
 function bmRenderGlass(){
@@ -1522,7 +1527,7 @@ function bmSaveGlass(){
 }
 document.getElementById("bmGlassSave").onclick=bmSaveGlass;
 
-function stockName(id){return id==="bm-envases500"?"Envases de vidrio":id==="bm-compra"?"Compra de bebidas":stockCatalog().find(p=>p.id===id)?.name||id;}
+function stockName(id){return id==="bm-envases500"?"Envases de vidrio":id==="bm-compra"?"Compra de bebidas":drinkProducts.find(p=>p.id===id)?.name||id;}
 function logStock(id,label,warehouse,fridge){state.stockLog.push({id,label:getTodayCashDay().closed?label+" · después del corte":label,warehouse,fridge,date:todayKey(),timestamp:new Date().toISOString()});}
 function planStockSale(sale){const deductions={},short=[];for(const item of sale.items){if(item.category==="drink"&&state.inventory[item.productId])deductions[item.productId]=(deductions[item.productId]||0)+1;}for(const [id,n] of Object.entries(deductions))if(state.inventory[id].fridge<n)short.push(stockName(id));return {deductions,short};}
 
@@ -1553,7 +1558,7 @@ function invProductGroups(products){
 function invGroupedCatalog(products,selected,showAllSizes){
  const groups=invProductGroups(products);
  const section=(label,items)=>'<section class="inv-category"><h4>'+label+'</h4><div class="inv-products">'+items.map(card).join("")+'</div></section>';
- const card=p=>{const n=state.inventory[p.id];return '<button type="button" data-inv-product="'+p.id+'" aria-pressed="'+String(selected===p.id)+'" class="inv-product'+(selected===p.id?' inv-selected':'')+'"'+drinkAccentAttr(p.id)+'><strong>'+drinkDot(p.id)+escapeHtml(pendingShortName(p))+'</strong><small>'+(n?(n.fridge<=3?"Refri bajo":"Registrado"):"Sin conteo inicial")+'</small><div class="inv-amounts"><span><small>Bodega</small><b>'+(n?n.warehouse:"—")+'</b></span><span><small>Refri</small><b class="'+(n&&n.fridge<=3?"stock-low":"")+'">'+(n?n.fridge:"—")+'</b></span></div></button>';};
+ const card=p=>{const n=state.inventory[p.id],x=bmFridgeInfo(p.id,n,state.drinkPrices[p.id]),action=bmFridgeAction(x);return '<button type="button" data-inv-product="'+p.id+'" aria-pressed="'+String(selected===p.id)+'" class="inv-product'+(selected===p.id?' inv-selected':'')+'"'+drinkAccentAttr(p.id)+'><strong>'+drinkDot(p.id)+escapeHtml(pendingShortName(p))+'</strong><small class="'+(x.critical?"bm-fridge-critical":x.low?"stock-low":"")+'">'+escapeHtml(x.label)+'</small><div class="inv-amounts"><span><small>Bodega</small><b>'+(n?n.warehouse:"—")+'</b></span><span><small>Refri</small><b class="'+(x.critical?"bm-fridge-critical":x.low?"stock-low":"")+'">'+(n?n.fridge+(x.target?"/"+x.target:""):"—")+'</b></span></div>'+(action?'<small>'+escapeHtml(action)+'</small>':"")+'</button>';};
  if(!products.length)return '<p class="empty-state">No hay bebidas con este filtro.</p>';
  let html=groups.water.length?section("Agua natural",groups.water):"";
  if(["400","500","600"].some(n=>groups[n].length)){
@@ -1565,7 +1570,7 @@ function invGroupedCatalog(products,selected,showAllSizes){
 }
 function renderInventory(){
  const list=document.getElementById("stockList");if(!list)return;bmRenderGlass();
- const all=stockCatalog(),selected=invEl("stockProduct").value,search=invEl("invSearch").value.trim().toLowerCase();const filtered=all.filter(p=>{const n=state.inventory[p.id];return (!search||(p.name+" "+p.id).toLowerCase().includes(search))&&(invFilter==="all"||invFilter==="low"&&n&&n.fridge<=3||invFilter==="missing"&&!n);});const known=all.filter(p=>state.inventory[p.id]);invEl("invTotalW").textContent=known.reduce((n,p)=>n+state.inventory[p.id].warehouse,0);invEl("invTotalF").textContent=known.reduce((n,p)=>n+state.inventory[p.id].fridge,0);invEl("invNotice").textContent=(getTodayCashDay().closed?"Caja cerrada · inventario disponible, sin afectar el corte. ":"")+(all.length-known.length)+" presentación(es) sin conteo · "+known.filter(p=>state.inventory[p.id].fridge<=3).length+" con refri bajo (3 piezas o menos).";list.innerHTML=invGroupedCatalog(filtered,selected,!!search||invFilter!=="all");for(const b of document.querySelectorAll("[data-inv-filter]"))b.classList.toggle("inv-selected",b.dataset.invFilter===invFilter);invUpdatePreview();invBulkStatus();
+ const all=stockCatalog(),selected=invEl("stockProduct").value,search=invEl("invSearch").value.trim().toLowerCase();const filtered=all.filter(p=>{const n=state.inventory[p.id];return (!search||(p.name+" "+p.id).toLowerCase().includes(search))&&(invFilter==="all"||invFilter==="low"&&bmFridgeInfo(p.id,n,state.drinkPrices[p.id]).low||invFilter==="missing"&&!n);});const known=all.filter(p=>state.inventory[p.id]);invEl("invTotalW").textContent=known.reduce((n,p)=>n+state.inventory[p.id].warehouse,0);invEl("invTotalF").textContent=known.reduce((n,p)=>n+state.inventory[p.id].fridge,0);invEl("invNotice").textContent=(getTodayCashDay().closed?"Caja cerrada · inventario disponible, sin afectar el corte. ":"")+(all.length-known.length)+" presentación(es) sin conteo · "+known.filter(p=>bmFridgeInfo(p.id,state.inventory[p.id],state.drinkPrices[p.id]).low).length+" con refri bajo según capacidad habitual.";list.innerHTML=invGroupedCatalog(filtered,selected,!!search||invFilter!=="all");for(const b of document.querySelectorAll("[data-inv-filter]"))b.classList.toggle("inv-selected",b.dataset.invFilter===invFilter);invUpdatePreview();invBulkStatus();
  document.getElementById("stockLog").innerHTML=state.stockLog.filter(m=>m.date===todayKey()).slice(-30).reverse().map(m=>'<div class="stat-line"><span>'+escapeHtml(stockName(m.id))+'<small style="display:block">'+escapeHtml(m.label)+' · '+escapeHtml(m.date)+'</small></span><span>B '+(m.warehouse>0?"+":"")+m.warehouse+' / R '+(m.fridge>0?"+":"")+m.fridge+'</span></div>').join("")||'<p class="empty-state">Sin movimientos de inventario.</p>';
 }
 function syncStockInputs(){const id=document.getElementById("stockProduct").value,a=document.getElementById("stockAction").value,n=state.inventory[id];document.getElementById("stockCountFields").classList.toggle("hidden",a!=="count");document.getElementById("stockQtyField").classList.toggle("hidden",a==="count");document.getElementById("stockWarehouse").value=n?.warehouse??"";document.getElementById("stockFridge").value=n?.fridge??"";document.getElementById("stockQty").value="";invEl("stockExchangeQty").dataset.key="";invCountBase=invFingerprint(id);}
@@ -1615,11 +1620,11 @@ function validBackup(b){
  if(b?.app!=="Barbacoa Manager"||!isObj(d)||!Array.isArray(d.sales)||!isObj(d.prices)||!isObj(d.cashDays))return false;
  if(!["surtido","maciza"].every(t=>isObj(d.prices[t])&&Object.values(d.prices[t]).every(v=>v===null||nonneg(v))))return false;
  if(d.drinkPrices!=null&&(!isObj(d.drinkPrices)||!Object.values(d.drinkPrices).every(v=>v===null||nonneg(v))))return false;
- if(!d.sales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&typeof s.timestamp==="string"&&nonneg(s.total)&&[s.businessTotal,s.thirdPartyTotal].every(v=>v==null||nonneg(v))&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&(s.stockDeductions==null||(isObj(s.stockDeductions)&&Object.entries(s.stockDeductions).every(([id,q])=>stockCatalog().some(p=>p.id===id)&&qty(q)&&q>0)))))return false;
+ if(!d.sales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&typeof s.timestamp==="string"&&nonneg(s.total)&&[s.businessTotal,s.thirdPartyTotal].every(v=>v==null||nonneg(v))&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&(s.stockDeductions==null||(isObj(s.stockDeductions)&&Object.entries(s.stockDeductions).every(([id,q])=>drinkProducts.some(p=>!p.thirdParty&&p.id===id)&&qty(q)&&q>0)))))return false;
  if(!Object.entries(d.cashDays).every(([k,day])=>dateKey(k)&&isObj(day)&&nonneg(day.opening)&&typeof day.opened==="boolean"&&typeof day.closed==="boolean"&&(day.counted==null||nonneg(day.counted))&&Array.isArray(day.movements)&&day.movements.every(m=>isObj(m)&&safeId(m.id)&&typeof m.description==="string"&&nonneg(m.amount)&&["expense","sister","thirdParty","owner"].includes(m.type)&&["cash","external"].includes(m.source))&&(day.cutHistory==null||(Array.isArray(day.cutHistory)&&day.cutHistory.every(c=>isObj(c)&&num(c.counted)&&num(c.expected)&&num(c.difference))))))return false;
- if(d.inventory!=null&&(!isObj(d.inventory)||!Object.entries(d.inventory).every(([id,n])=>stockCatalog().some(p=>p.id===id)&&isObj(n)&&qty(n.warehouse)&&n.warehouse>=0&&qty(n.fridge))))return false;
+ if(d.inventory!=null&&(!isObj(d.inventory)||!Object.entries(d.inventory).every(([id,n])=>drinkProducts.some(p=>!p.thirdParty&&p.id===id)&&isObj(n)&&qty(n.warehouse)&&n.warehouse>=0&&qty(n.fridge))))return false;
  if(d.cancelledSales!=null&&(!Array.isArray(d.cancelledSales)||!d.cancelledSales.every(s=>isObj(s)&&safeId(s.id)&&dateKey(s.date)&&nonneg(s.total)&&Array.isArray(s.items)&&s.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price))&&typeof s.cancelReason==="string")))return false;
- if(d.pendingOrders!=null&&(!Array.isArray(d.pendingOrders)||!d.pendingOrders.every(o=>isObj(o)&&safeId(o.id)&&typeof o.label==="string"&&dateKey(o.date)&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price)&&i.category==="drink"&&(drinkProducts.some(p=>p.id===i.productId)||(i.productId==="jamaicaEspecial"&&i.thirdParty===true&&i.price>0)))&&isObj(o.deductions)&&Object.entries(o.deductions).every(([id,q])=>stockCatalog().some(p=>p.id===id)&&qty(q)&&q>0))))return false;
+ if(d.pendingOrders!=null&&(!Array.isArray(d.pendingOrders)||!d.pendingOrders.every(o=>isObj(o)&&safeId(o.id)&&typeof o.label==="string"&&dateKey(o.date)&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(i=>isObj(i)&&typeof i.name==="string"&&nonneg(i.price)&&i.category==="drink"&&(drinkProducts.some(p=>p.id===i.productId)||(i.productId==="jamaicaEspecial"&&i.thirdParty===true&&i.price>0)))&&isObj(o.deductions)&&Object.entries(o.deductions).every(([id,q])=>drinkProducts.some(p=>!p.thirdParty&&p.id===id)&&qty(q)&&q>0))))return false;
  if(d.stockLog!=null&&(!Array.isArray(d.stockLog)||!d.stockLog.every(m=>isObj(m)&&typeof m.id==="string"&&typeof m.label==="string"&&dateKey(m.date)&&qty(m.warehouse)&&qty(m.fridge))))return false;
  return true;
 }
