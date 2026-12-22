@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#15171c">
-  <title>BM Caja · Laboratorio 15.0.6</title>
+  <title>BM Caja · Laboratorio 15.0.7</title>
 
   <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <style>
@@ -674,6 +674,10 @@ const productNames = {
 
 // Catálogo de bebidas. Las presentaciones ocasionales quedan configurables en Precios.
 const drinkProducts = [
+  { id: "pepsi600", name: "Pepsi · 600 ml", price: null },
+  { id: "jarritosPina600", name: "Jarritos Piña · 600 ml", price: null },
+  { id: "jarritosTuti600", name: "Jarritos Tutifruti · 600 ml", price: null },
+  { id: "squirt600", name: "Squirt · 600 ml", price: null },
   { id: "agua500", name: "Agua · 500 ml", price: 13 },
   { id: "agua1l", name: "Agua · 1 litro", price: 25 },
   { id: "coca400", name: "Coca-Cola · 400 ml", price: 25 },
@@ -694,11 +698,11 @@ const drinkProducts = [
   { id: "jamaica1l", name: "Agua de jamaica · 1 litro", price: 45, thirdParty: true }
 ];
 drinkProducts.push({id:"hielo",name:"Vaso de hielo",price:10,thirdParty:true});
-const isSoda = p => /^(coca|zero|sidral|yoli|fresca|fanta|sangria)/.test(p.id);
+const isSoda = p => /^(coca|zero|sidral|yoli|fresca|fanta|sangria|pepsi|jarritos|squirt)/.test(p.id);
 const defaultDrinkPrices = Object.fromEntries(drinkProducts.map(product => [product.id, product.price]));
 
 const BM_GLASS=["coca500","yoli500","sidral500","fresca500","fanta500"];
-const BM_PACKS={agua500:[24,null],agua1l:[12,60],coca400:[12,226],sangria400:[12,114.5],coca500:[24,328],coca600:[24,472],zero500:[24,null],zero600:[12,224],sidral500:[24,328],sidral600:[12,205],yoli500:[24,328],yoli600:[12,205],fresca500:[24,328],fresca600:[12,205],fanta500:[24,328],fanta600:[12,205],mix500:[24,328]};
+const BM_PACKS={pepsi600:[12,161.5],jarritosPina600:[12,161.5],jarritosTuti600:[12,161.5],squirt600:[12,161.5],agua500:[24,null],agua1l:[12,60],coca400:[12,226],sangria400:[12,114.5],coca500:[24,328],coca600:[24,472],zero500:[24,null],zero600:[12,224],sidral500:[24,328],sidral600:[12,205],yoli500:[24,328],yoli600:[12,205],fresca500:[24,328],fresca600:[12,205],fanta500:[24,328],fanta600:[12,205],mix500:[24,328]};
 function bmGlassCount(data){
  let empty=null,out=0,late=0,baseline="",recent=0;
  for(const m of data?.stockLog||[]){
@@ -810,7 +814,7 @@ function ultraIcon(key){const circle='<circle cx="16" cy="16" r="12" fill="none"
 function accountLabel(mode){return ({individual:"Cuenta 1",quick:"Cuenta 2",mixed:"Cuenta 2",ultra:"Cuenta 3"})[mode]||"Cuenta";}
 function makeUltraProducts(){for(const [id,target] of [["productGrid",cart],["quickSurtidoGrid",quickCart],["ultraMeatGrid",ultraCart]])renderUltraProducts(id,target);}
 function renderUltraProducts(id,target){const root=document.getElementById(id);root.replaceChildren();for(const type of ["surtido","maciza"]){const title=document.createElement("h3");title.style.color=meatColors[type];title.textContent=typeLabel(type);root.append(title);}for(const key of ["tacoIndividual","tacos","platillo","cuarto","medio","tresCuartos","kilo"])for(const type of ["surtido","maciza"]){const raw=state.prices[type][key],price=Number(raw),b=document.createElement("button");b.type="button";b.className="product-button";applyDrinkAccent(b,type);b.innerHTML='<span class="ultra-food-icon">'+ultraIcon(key)+'</span><span class="ultra-food-copy"><strong>'+productNames[key]+'</strong><span>'+(raw==null||raw===""?"Sin precio":money(price))+'</span></span>';b.disabled=raw==null||raw===""||!Number.isFinite(price)||price<=0;b.onclick=()=>addToCart(target,typeLabel(type)+" · "+productNames[key],price,key==="tacoIndividual"?{kind:"individual-taco",type,orderPrice:Number(state.prices[type].tacos)}:{});root.append(b);}}
-const drinkColors=Object.freeze({agua500:"#56B6FF",agua1l:"#56B6FF",coca400:"#FF6666",sangria400:"#D08AE9",coca500:"#FF6666",coca600:"#FF6666",zero500:"#B8BEC8",zero600:"#B8BEC8",sidral500:"#66BB6A",sidral600:"#66BB6A",yoli500:"#D0EC50",yoli600:"#D0EC50",fresca500:"#4DD0C1",fresca600:"#4DD0C1",fanta500:"#FFAA42",fanta600:"#FFAA42",jamaica500:"#E68BBE",jamaica1l:"#E68BBE",jamaicaEspecial:"#C39AFB",hielo:"#A7F0FC"});
+const drinkColors=Object.freeze({pepsi600:"#5789F4",jarritosPina600:"#E9BF43",jarritosTuti600:"#E579AF",squirt600:"#B5D96B",agua500:"#56B6FF",agua1l:"#56B6FF",coca400:"#FF6666",sangria400:"#D08AE9",coca500:"#FF6666",coca600:"#FF6666",zero500:"#B8BEC8",zero600:"#B8BEC8",sidral500:"#66BB6A",sidral600:"#66BB6A",yoli500:"#D0EC50",yoli600:"#D0EC50",fresca500:"#4DD0C1",fresca600:"#4DD0C1",fanta500:"#FFAA42",fanta600:"#FFAA42",jamaica500:"#E68BBE",jamaica1l:"#E68BBE",jamaicaEspecial:"#C39AFB",hielo:"#A7F0FC"});
 const meatColors=Object.freeze({surtido:"#E8C177",maciza:"#899BFF"});
 function getProductColor(id){return Object.prototype.hasOwnProperty.call(meatColors,id)?meatColors[id]:Object.prototype.hasOwnProperty.call(drinkColors,id)?drinkColors[id]:null;}
 function itemAccentId(item){
