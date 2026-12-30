@@ -351,7 +351,7 @@ dialog form { display:grid; gap:15px; }
 <section id="statsView" class="view"><div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL NEGOCIO</p><h2>Estadísticas</h2></div></div><div class="panel cash-form-panel"><label>Periodo<select id="statsPeriod"><option value="7">Últimos 7 días</option><option value="1">Hoy</option><option value="30">Últimos 30 días</option><option value="all">Todo el historial</option></select></label><p id="statsRange" class="restore-note"></p><div id="statsSummary"></div><p id="statsAudit" class="restore-note"></p><p class="restore-note">Ingresos propios, sin ventas de terceros. No equivalen a utilidad neta.</p></div><div class="panel"><h3>Ventas propias por día</h3><div id="statsDays"></div></div><div class="panel"><h3>Productos más registrados</h3><div id="statsProducts"></div><p class="restore-note">Cantidad de partidas registradas, no kilos ni número de comensales.</p></div></section>
     </main>
     <aside id="floatingAccount" class="floating-account" aria-label="Resumen de la cuenta"><div class="floating-copy"><small id="floatingCount">Cuenta actual · 0 productos</small><strong id="floatingTotal" aria-live="polite">$0.00</strong><small id="floatingLast"></small></div><button type="button" id="jumpAccount" class="primary-button">Ver cuenta</button></aside>
-    <footer>Barbacoa Manager <span>· v13.0.5 · Colores de barbacoa</span></footer>
+    <footer>Barbacoa Manager <span>· v13.0.6 · Colores de barbacoa</span></footer>
   </div>
 
   <dialog id="customDialog">
@@ -377,7 +377,7 @@ dialog form { display:grid; gap:15px; }
       </div>
       <div class="product-grid">
         <button class="product-button" id="tortillaOrder" type="button"><strong>Orden de tortillas (3)</strong><span>$10.00</span><small>Agregar una orden</small></button>
-        <button class="product-button" id="tortillaSingle" type="button"><strong>Tortilla suelta</strong><span>$4.00</span><small>Agregar una pieza</small></button>
+        <button class="product-button" id="tortillaSingle" type="button"><strong>Tortilla suelta</strong><span>$4.00</span><small>Cada 3 piezas se cobran a $10</small></button>
       </div>
       <p class="restore-note">Ajusta las cantidades con + y − en la cuenta.</p>
   </dialog>
@@ -584,8 +584,8 @@ function calculateCartTotal(target) {
   let total = 0;
 
   target.forEach(item => {
-    if (item.kind === "individual-taco") {
-      const group = item.type;
+    if (item.kind === "individual-taco" || item.kind === "individual-tortilla") {
+      const group = item.kind === "individual-tortilla" ? "tortilla" : "taco:"+item.type;
       tacoGroups[group] ??= { count: 0, individualPrice: item.price, orderPrice: item.orderPrice };
       tacoGroups[group].count += 1;
     } else {
@@ -616,12 +616,12 @@ function renderCart(target) {
  if(!target.length)list.innerHTML='<p class="empty-state">Todavía no agregas productos.</p>';
  let hadDelivered=false,hadNew=false;
  for(const group of groupedCart(target).sort((a,b)=>Number(Boolean(b[0].pendingOrderId))-Number(Boolean(a[0].pendingOrderId)))){
-  const item=group[0],qty=group.length,taco=item.kind==="individual-taco";
+  const item=group[0],qty=group.length,taco=item.kind==="individual-taco",tortilla=item.kind==="individual-tortilla";
   if(item.pendingOrderId&&!hadDelivered){const h=document.createElement("p");h.className="pending-subheading";h.textContent="BEBIDAS ENTREGADAS · YA INCLUIDAS";list.append(h);hadDelivered=true;}else if(!item.pendingOrderId&&hadDelivered&&!hadNew){const h=document.createElement("p");h.className="pending-subheading";h.textContent="PRODUCTOS AGREGADOS AHORA";list.append(h);hadNew=true;}
   const line=document.createElement("div");line.className="cart-line"+(item.pendingOrderId?" delivered-line":"");
   const accentId=itemAccentId(item);if(accentId)applyDrinkAccent(line,accentId);
   const description=document.createElement("div");
-  description.innerHTML=`<strong>${drinkDot(accentId)}${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
+  description.innerHTML=`<strong>${drinkDot(accentId)}${qty}× ${escapeHtml(taco?typeLabel(item.type)+" · Taco individual":item.name)}</strong><small>${taco||tortilla?"Precio ajustado por órdenes de 3":money(item.price)+" por unidad"}</small><strong class="group-subtotal">${money(calculateCartTotal(group))}</strong>`;
   const controls=document.createElement("div");controls.className="cart-qty";
   const minus=document.createElement("button"),count=document.createElement("output"),plus=document.createElement("button");
   minus.type=plus.type="button";minus.textContent="−";plus.textContent="+";count.textContent=qty;
@@ -793,7 +793,7 @@ function reverseSale(sale,edit=false){
  if(sale.date!==todayKey()||getTodayCashDay().closed)return alert("Solo puedes corregir ventas de hoy antes de cerrar caja.");
  const target=(sale.mode==="quick"||sale.mode==="mixed")?quickCart:cart;
  if(edit&&(target.length||drafts.has(target)))return alert("Termina o vacía la cuenta pendiente del mismo modo antes de corregir.");
- if(edit&&!sale.items.every(i=>i.kind!=="individual-taco"||Number.isFinite(i.orderPrice)))return alert("Esta cuenta antigua no contiene los datos de descuento necesarios para reeditarla. Puedes cancelarla y registrarla de nuevo.");
+ if(edit&&!sale.items.every(i=>!["individual-taco","individual-tortilla"].includes(i.kind)||Number.isFinite(i.orderPrice)))return alert("Esta cuenta antigua no contiene los datos de descuento necesarios para reeditarla. Puedes cancelarla y registrarla de nuevo.");
  const restored=edit?sale.items.map(i=>({...i,id:newId()})):[];
  if(edit&&Math.abs(calculateCartTotal(restored)-sale.total)>0.005)return alert("No se puede reconstruir el precio original. Cancela y registra de nuevo.");
  if(edit){const reason=prompt("Motivo de la corrección:","Modificar pedido");if(!reason?.trim())return;drafts.set(target,{kind:"edit",original:sale,reason:reason.trim().slice(0,160)});target.push(...restored);paymentNodes(target)[0].value=Number.isFinite(sale.received)?String(sale.received):"";switchView("salesView");switchMode(target===quickCart?"quick":"individual");renderCart(target);document.getElementById(target===quickCart?"quickAccount":"individualAccount").scrollIntoView({block:"start"});return;}
@@ -1192,7 +1192,7 @@ const tortillaDialog = document.querySelector("#tortillaDialog");
 document.querySelector("#tortillaButton").addEventListener("click", () => { activeTortillaTarget = cart; tortillaDialog.showModal(); });
 document.querySelector("#quickTortillaButton").addEventListener("click", () => { activeTortillaTarget = quickCart; tortillaDialog.showModal(); });
 document.getElementById("tortillaOrder").addEventListener("click",()=>{addToCart(activeTortillaTarget,"Orden de tortillas (3)",10,{category:"tortilla",productId:"tortillaOrder"});tortillaDialog.close();});
-document.getElementById("tortillaSingle").addEventListener("click",()=>{addToCart(activeTortillaTarget,"Tortilla suelta",4,{category:"tortilla",productId:"tortillaSingle"});tortillaDialog.close();});
+document.getElementById("tortillaSingle").addEventListener("click",()=>{addToCart(activeTortillaTarget,"Tortilla suelta",4,{category:"tortilla",productId:"tortillaSingle",kind:"individual-tortilla",type:"tortilla",orderPrice:10});tortillaDialog.close();});
 
 document.querySelector("#savePricesButton").addEventListener("click", () => {
   if ([...document.querySelectorAll("#priceSettings input")].some(i=>i.value!=="" && (!Number.isFinite(Number(i.value))||Number(i.value)<0))) return alert("Revisa los precios");
@@ -1378,7 +1378,7 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => {
 
 for(const target of [cart,quickCart]) { const [input]=paymentNodes(target); input.addEventListener("input",()=>updatePayment(target)); const prefix=target===quickCart?"quick":"cart"; document.getElementById(prefix+"Exact").onclick=()=>{input.value=calculateCartTotal(target).toFixed(2);updatePayment(target);}; document.querySelectorAll(`[data-pay="${prefix}"]`).forEach(b=>b.onclick=()=>{input.value=b.dataset.amount;updatePayment(target);}); }
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Modo sin conexión aún no disponible",error));}</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(error=>console.warn("Modo sin conexión aún no disponible",error));}</script>
 
 </body>
 </html>
